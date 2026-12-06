@@ -439,6 +439,8 @@ async function login() {
     }
     await iniciarConPin(pin);
     setLoginLoading(false);
+    // Ingreso manual: siempre arrancamos en Inicio
+    if (usuarioActual && typeof irA === 'function') irA('inicio');
 }
 
 async function iniciarConPin(pin) {
@@ -511,6 +513,8 @@ function logout() {
 
     // Borramos el PIN de la memoria al salir
     localStorage.removeItem('puntos_user_pin');
+    // Limpiamos el #hash para que la próxima cuenta arranque siempre en Inicio
+    history.replaceState(null, '', location.pathname + location.search);
     // El iris del splash se abre sobre la pantalla y recién ahí recargamos
     showLoader();
     setTimeout(() => location.reload(), 750);
