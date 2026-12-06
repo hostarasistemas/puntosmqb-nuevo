@@ -1,0 +1,50 @@
+{
+  "name": "Más que Burgers - Puntos",
+  "short_name": "Mas que Burgers",
+  "description": "Consultá tus puntos y canjeá premios en Más que Burgers.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050508",
+  "theme_color": "#050508",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "login-nuevo.jpeg",
+      "sizes": "1080x2340",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Pantalla de acceso con PIN"
+    },
+    {
+      "src": "home-nuevo.jpeg",
+      "sizes": "1080x2340",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Dashboard con tus puntos y premios"
+    },
+     {
+      "src": "actividad-nuevo.jpeg",
+      "sizes": "1080x2340",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Tu actividad"
+    }
+  ],
+  "categories": ["food", "lifestyle", "shopping"],
+  "prefer_related_applications": false
+}

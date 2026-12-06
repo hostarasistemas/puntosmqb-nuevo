@@ -1,0 +1,794 @@
+let usuarioActual = null;
+let messageTimeout;
+let _unsubscribeUsuario = null;   // listener en tiempo real de Firestore
+let _puntosAnteriores  = null;    // para detectar si subieron o bajaron
+
+// ── Sistema offline ────────────────────────────────────────
+function mostrarBannerOffline() {
+    const b = document.getElementById('offlineBanner');
+    if (b) b.classList.add('show');
+}
+function ocultarBannerOffline() {
+    const b = document.getElementById('offlineBanner');
+    if (b) b.classList.remove('show');
+}
+
+window.addEventListener('online',  () => {
+    ocultarBannerOffline();
+    // Si hay sesión activa, reconectamos el listener de Firebase
+    if (usuarioActual?.tarjeta) iniciarListenerUsuario(usuarioActual.tarjeta);
+});
+window.addEventListener('offline', () => mostrarBannerOffline());
+
+// ── Sistema de Avisos Integrado ──
+function showInlineMessage(message, type = 'error') {
+    const msgDiv = document.getElementById('loginMessage');
+    if (!msgDiv) return;
+    
+    // Limpiamos clases anteriores y el timeout
+    msgDiv.classList.remove('hidden', 'bg-rose-500/10', 'border-rose-500/30', 'text-rose-400', 'bg-amber-500/10', 'border-amber-500/30', 'text-amber-400', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-400');
+    clearTimeout(messageTimeout);
+    
+    // Asignamos colores según el tipo de aviso
+    if (type === 'error') {
+        msgDiv.classList.add('bg-rose-500/10', 'border-rose-500/30', 'text-rose-400');
+    } else if (type === 'warn') {
+        msgDiv.classList.add('bg-amber-500/10', 'border-amber-500/30', 'text-amber-400');
+    } else if (type === 'success') {
+        msgDiv.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-400');
+    }
+    
+    msgDiv.textContent = message;
+    
+    // Lo ocultamos a los 4 segundos
+    messageTimeout = setTimeout(() => {
+        msgDiv.classList.add('hidden');
+    }, 4000);
+}
+
+// ── Sistema de animación premium de puntos ─────────────────
+
+// Canvas de partículas — se crea una sola vez y se reutiliza
+let _particleCanvas   = null;
+let _particleCtx      = null;
+let _particleFrame    = null;
+let _contadorTimer    = null;
+
+function _setupParticleCanvas() {
+    if (_particleCanvas) return;
+    const card = document.getElementById('card');
+    if (!card) return;
+    _particleCanvas = document.createElement('canvas');
+    _particleCanvas.style.cssText = 'position:absolute;inset:0;pointer-events:none;border-radius:inherit;overflow:hidden;z-index:5;';
+    _particleCanvas.width  = card.offsetWidth  || 360;
+    _particleCanvas.height = card.offsetHeight || 200;
+    card.style.position = card.style.position || 'relative';
+    card.appendChild(_particleCanvas);
+    _particleCtx = _particleCanvas.getContext('2d');
+}
+
+function _lanzarParticulas(esSuma) {
+    _setupParticleCanvas();
+    if (!_particleCtx) return;
+    cancelAnimationFrame(_particleFrame);
+
+    const W  = _particleCanvas.width;
+    const H  = _particleCanvas.height;
+    const pts = [];
+    const n   = esSuma ? 28 : 14;
+
+    for (let i = 0; i < n; i++) {
+        const angle = esSuma
+            ? (-Math.PI / 2) + (Math.random() - 0.5) * Math.PI * 1.1
+            : (Math.PI / 2)  + (Math.random() - 0.5) * Math.PI * 0.8;
+        const speed = 1.8 + Math.random() * 3.2;
+        const colors = esSuma
+            ? ['#34d399','#60a5fa','#a78bfa','#6ee7b7']
+            : ['#f87171','#fca5a5','#fb923c'];
+        pts.push({
+            x     : W * 0.18 + Math.random() * W * 0.35,
+            y     : H * 0.55,
+            vx    : Math.cos(angle) * speed,
+            vy    : Math.sin(angle) * speed,
+            r     : 1.5 + Math.random() * 2.2,
+            alpha : 1,
+            color : colors[Math.floor(Math.random() * colors.length)],
+        });
+    }
+
+    function tick() {
+        _particleCtx.clearRect(0, 0, W, H);
+        let alive = false;
+        for (const p of pts) {
+            p.x     += p.vx;
+            p.y     += p.vy;
+            p.vy    += 0.07;
+            p.alpha -= 0.024;
+            if (p.alpha <= 0) continue;
+            alive = true;
+            _particleCtx.globalAlpha = p.alpha;
+            _particleCtx.fillStyle   = p.color;
+            _particleCtx.beginPath();
+            _particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            _particleCtx.fill();
+        }
+        _particleCtx.globalAlpha = 1;
+        if (alive) _particleFrame = requestAnimationFrame(tick);
+        else _particleCtx.clearRect(0, 0, W, H);
+    }
+    tick();
+}
+
+function _mostrarBadge(diferencia) {
+    let badge = document.getElementById('_ptsBadge');
+    if (!badge) {
+        badge = document.createElement('span');
+        badge.id = '_ptsBadge';
+        badge.style.cssText = [
+            'position:absolute',
+            'left:0', 'bottom:calc(100% + 6px)',
+            'font-family:inherit',
+            'font-size:13px',
+            'font-weight:900',
+            'letter-spacing:-0.01em',
+            'padding:4px 10px',
+            'border-radius:999px',
+            'pointer-events:none',
+            'z-index:10',
+            'white-space:nowrap',
+            'opacity:0',
+        ].join(';');
+        const el = document.getElementById('userPoints');
+        if (el) { el.style.position = 'relative'; el.appendChild(badge); }
+    }
+
+    const esSuma = diferencia > 0;
+    badge.textContent = (esSuma ? '▲ +' : '▼ ') + Math.abs(diferencia).toLocaleString('es-AR');
+    if (esSuma) {
+        badge.style.background = 'rgba(16,185,129,0.18)';
+        badge.style.border     = '1px solid rgba(16,185,129,0.35)';
+        badge.style.color      = '#34d399';
+    } else {
+        badge.style.background = 'rgba(239,68,68,0.14)';
+        badge.style.border     = '1px solid rgba(239,68,68,0.3)';
+        badge.style.color      = '#f87171';
+    }
+
+    badge.style.animation = 'none';
+    void badge.offsetWidth;
+    badge.style.animation = '_badgePop 2.4s cubic-bezier(.22,1,.36,1) forwards';
+}
+
+function _pulsarBordeCard(esSuma) {
+    const card = document.getElementById('card');
+    if (!card) return;
+    let ring = document.getElementById('_glowRing');
+    if (!ring) {
+        ring = document.createElement('div');
+        ring.id = '_glowRing';
+        ring.style.cssText = 'position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;z-index:4;opacity:0;';
+        card.appendChild(ring);
+    }
+    ring.style.boxShadow = esSuma
+        ? '0 0 0 2px rgba(16,185,129,0.5), 0 0 28px rgba(16,185,129,0.2)'
+        : '0 0 0 2px rgba(239,68,68,0.45), 0 0 28px rgba(239,68,68,0.18)';
+    ring.style.animation = 'none';
+    void ring.offsetWidth;
+    ring.style.animation = '_glowFade 2.2s ease forwards';
+}
+
+// Inyectar keyframes una sola vez al cargar
+(function _inyectarKeyframes() {
+    if (document.getElementById('_pts_kf')) return;
+    const s = document.createElement('style');
+    s.id = '_pts_kf';
+    s.textContent = `
+        @keyframes _badgePop {
+            0%   { opacity:0; transform:translateY(10px) scale(0.75); }
+            15%  { opacity:1; transform:translateY(-5px) scale(1.1);  }
+            28%  { transform:translateY(0)  scale(1);    opacity:1;   }
+            72%  { opacity:1; transform:translateY(0)  scale(1);      }
+            100% { opacity:0; transform:translateY(-12px) scale(0.88);}
+        }
+        @keyframes _glowFade {
+            0%   { opacity:1; }
+            55%  { opacity:1; }
+            100% { opacity:0; }
+        }
+        @keyframes _numBounceUp {
+            0%  { transform:translateY(0)   scale(1);    color:#fff; }
+            35% { transform:translateY(-7px) scale(1.05); color:#34d399; }
+            65% { transform:translateY(0)   scale(1);    color:#34d399; }
+            100%{ transform:translateY(0)   scale(1);    color:#fff; }
+        }
+        @keyframes _numBounceDown {
+            0%  { transform:translateY(0)  scale(1);    color:#fff; }
+            35% { transform:translateY(6px) scale(0.96); color:#f87171; }
+            65% { transform:translateY(0)  scale(1);    color:#f87171; }
+            100%{ transform:translateY(0)  scale(1);    color:#fff; }
+        }
+    `;
+    document.head.appendChild(s);
+})();
+
+function animarPuntos(nuevoValor) {
+    const el = document.getElementById('userPoints');
+    if (!el) return;
+
+    const anterior   = _puntosAnteriores ?? nuevoValor;
+    const diferencia = nuevoValor - anterior;
+
+    if (diferencia === 0) {
+        el.innerText = nuevoValor.toLocaleString('es-AR');
+        return;
+    }
+
+    const esSuma = diferencia > 0;
+
+    // 1. Partículas
+    _lanzarParticulas(esSuma);
+
+    // 2. Badge con el delta
+    _mostrarBadge(diferencia);
+
+    // 3. Glow en el borde de la tarjeta
+    _pulsarBordeCard(esSuma);
+
+    // 4. Bounce + color del número
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = (esSuma ? '_numBounceUp' : '_numBounceDown') + ' 0.7s cubic-bezier(.22,1,.36,1) both';
+
+    // 5. Contador animado con ease-out cúbico
+    if (_contadorTimer) clearInterval(_contadorTimer);
+    const duracion = 950;
+    const pasos    = 48;
+    let paso       = 0;
+
+    _contadorTimer = setInterval(() => {
+        paso++;
+        const t = paso / pasos;
+        const e = 1 - Math.pow(1 - t, 3);
+        el.innerText = Math.round(anterior + diferencia * e).toLocaleString('es-AR');
+
+        if (paso >= pasos) {
+            clearInterval(_contadorTimer);
+            _contadorTimer = null;
+            el.innerText = nuevoValor.toLocaleString('es-AR');
+        }
+    }, duracion / pasos);
+}
+
+// ── Listener en tiempo real ────────────────────────────────
+function iniciarListenerUsuario(tarjeta) {
+    // Limpiamos cualquier listener anterior para no acumular suscripciones
+    detenerListenerUsuario();
+
+    _unsubscribeUsuario = db.collection('usuarios').doc(tarjeta)
+        .onSnapshot(
+            (docSnap) => {
+                if (!docSnap.exists) return;
+                const datosNuevos = docSnap.data();
+
+                // Si no hay sesión activa todavía (p.ej. se llamó antes de mostrar la app) ignoramos
+                if (!usuarioActual) return;
+
+                const puntosNuevos    = datosNuevos.puntos ?? 0;
+                const puntosAnteriores = usuarioActual.puntos ?? 0;
+
+                // Actualizamos el objeto global
+                usuarioActual = datosNuevos;
+
+                // Solo animamos si hubo un cambio real en los puntos
+                if (puntosNuevos !== puntosAnteriores) {
+                    _puntosAnteriores = puntosAnteriores;
+                    animarPuntos(puntosNuevos);
+                    _puntosAnteriores = puntosNuevos;
+
+                    // Actualizamos progreso, premios e historial silenciosamente
+                    renderProgreso();
+                    renderPremios();
+                    renderHistorial();
+                }
+            },
+            (error) => {
+                // Error de permisos o de red: no explotamos, solo logueamos
+                console.warn('[Listener] Error en onSnapshot:', error.code, error.message);
+                // Si es un error de autenticación lo ignoramos; para otros, reintentamos en 10s
+                if (error.code !== 'permission-denied') {
+                    setTimeout(() => {
+                        if (usuarioActual) iniciarListenerUsuario(usuarioActual.tarjeta);
+                    }, 10_000);
+                }
+            }
+        );
+}
+
+function detenerListenerUsuario() {
+    if (_unsubscribeUsuario) {
+        try { _unsubscribeUsuario(); } catch (_) { /* silencioso */ }
+        _unsubscribeUsuario = null;
+    }
+}
+
+// ── Helpers de UI ──────────────────────────────────────────
+function showLoader()     { Splash.show(); }
+function hideLoader(opts) { Splash.hide(opts); }
+
+function setLoginLoading(loading) {
+    const btn     = document.getElementById('loginBtn');
+    const text    = document.getElementById('loginBtnText');
+    const arrow   = document.getElementById('loginBtnArrow');
+    const spinner = document.getElementById('loginBtnSpinner');
+    if (!btn) return;
+    btn.disabled = loading;
+    btn.classList.toggle('opacity-60', loading);
+    btn.classList.toggle('cursor-not-allowed', loading);
+    text?.classList.toggle('hidden', loading);
+    arrow?.classList.toggle('hidden', loading);
+    spinner?.classList.toggle('hidden', !loading);
+    if (loading) text.textContent = '';
+    else text.textContent = 'Ingresar';
+}
+
+// Configuración de premios — se carga dinámicamente desde Firebase
+// (colección "productos" con canjeable: true)
+let premios = [];
+
+// ── Callback global: cuando productos cambian en RT ────────
+window._onProductosActualizados = function() {
+    // Recalculamos los premios canjeables
+    premios = productos
+        .filter(p => p.aparece === 'canje' || p.aparece === 'ambos' || (p.aparece === undefined && p.canjeable !== false))
+        .sort((a, b) => (a.puntosCanje ?? a.puntos ?? 0) - (b.puntosCanje ?? b.puntos ?? 0));
+
+    // Solo re-renderizamos si hay sesión activa
+    if (usuarioActual) {
+        if (typeof renderProgreso    === 'function') renderProgreso();
+        if (typeof renderPremios     === 'function') renderPremios();
+        if (typeof renderGanaPuntos  === 'function') renderGanaPuntos();
+    }
+};
+
+// ── Callback global: cuando publicidad cambia en RT ────────
+window._onPublicidadActualizada = function(data) {
+    const banner = document.getElementById('adBanner');
+    if (!banner) return;
+    if (data && data.activa && data.imagen && data.titulo) {
+        document.getElementById('adBannerImg').src           = data.imagen;
+        document.getElementById('adBannerTitle').textContent = data.titulo;
+        document.getElementById('adBannerSub').textContent   = data.subtitulo || '';
+        document.getElementById('adBannerTag').textContent   = data.tag || 'Promo activa';
+        banner.style.display = 'flex';
+    } else {
+        banner.style.display = 'none';
+    }
+};
+
+// Al cargar la página iniciamos base de datos y sesión
+let _dbListo = Promise.resolve();
+
+window.onload = async () => {
+    const urlParams   = new URLSearchParams(window.location.search);
+    const pinUrl      = urlParams.get('pin');
+    const pinGuardado = localStorage.getItem('puntos_user_pin');
+
+    // Sin sesión que verificar → login directo, sin esperar a la base
+    if (!pinUrl && !pinGuardado) hideLoader({ instant: true });
+
+    _dbListo = (async () => {
+        await initDB();
+        await initProductos();
+
+        // Iniciamos listeners en tiempo real de productos y publicidad
+        iniciarListenerProductos();
+        iniciarListenerPublicidad();
+
+        // Premios = solo productos que se pueden canjear, ordenados por costo de canje asc
+        premios = productos
+            .filter(p => p.aparece === 'canje' || p.aparece === 'ambos' || (p.aparece === undefined && p.canjeable !== false))
+            .sort((a, b) => (a.puntosCanje ?? a.puntos ?? 0) - (b.puntosCanje ?? b.puntos ?? 0));
+    })();
+
+    try {
+        await _dbListo;
+
+        // ── Leer ?pin= de la URL (viene del QR del admin) ──────────
+        if (pinUrl) {
+            // Autocompletar el input para que el usuario lo vea si algo falla
+            const inputTarjeta = document.getElementById('tarjetaInput');
+            if (inputTarjeta) inputTarjeta.value = pinUrl;
+            // Limpiar la URL para que el PIN no quede visible en la barra ni en el historial
+            window.history.replaceState({}, '', window.location.pathname);
+            await iniciarConPin(pinUrl);
+        } else if (pinGuardado) {
+            // Flujo normal: había un PIN guardado de una sesión anterior
+            await iniciarConPin(pinGuardado);
+        }
+    } catch (e) {
+        console.error("Error al conectar con Firebase.", e);
+        if (!navigator.onLine) mostrarBannerOffline();
+    }
+
+    hideLoader();
+
+    if (typeof iniciarEfecto3D === 'function') {
+        iniciarEfecto3D();
+    }
+};
+
+async function login() {
+    // Tomamos el PIN del input
+    const pin = document.getElementById("tarjetaInput").value.trim();
+    if (pin.length === 0) return;
+
+    if (!navigator.onLine) {
+        showInlineMessage("Sin conexión. Revisá tu WiFi o datos móviles.", "warn");
+        mostrarBannerOffline();
+        return;
+    }
+
+    setLoginLoading(true);
+    try {
+        // Si la base todavía está arrancando, esperamos
+        await _dbListo;
+    } catch (e) {
+        setLoginLoading(false);
+        showInlineMessage("No pudimos conectar. Probá de nuevo.", "error");
+        return;
+    }
+    await iniciarConPin(pin);
+    setLoginLoading(false);
+}
+
+async function iniciarConPin(pin) {
+    // Usamos la nueva función para ir a buscar al usuario por su PIN
+    const user = await getUsuarioByPin(pin);
+
+    if (user) {
+        // Verificamos que la tarjeta ya haya sido activada por el admin
+        if (!user.asignada) {
+            showInlineMessage("Esta cuenta no está activa.", "warn");
+            return;
+        }
+
+        usuarioActual = user;
+        // Guardamos el PIN en la memoria del navegador para no pedirlo de nuevo
+        localStorage.setItem('puntos_user_pin', pin);
+        
+        document.getElementById("loginSection").classList.add("hidden");
+        document.getElementById("appSection").classList.remove("hidden");
+        
+        renderAll();
+
+        // Arrancamos el listener en tiempo real DESPUÉS de renderizar la UI
+        _puntosAnteriores = user.puntos ?? 0;
+        iniciarListenerUsuario(user.tarjeta);
+
+        // ── Verificación de TyC con versión ───────────────────────
+        // 1. Leer la versión activa desde Firebase (config/tyc.version)
+        // 2. Compararla con lo que tiene guardado en localStorage este usuario
+        // 3. Si coinciden → ya aceptó esta versión → entrar directo
+        // 4. Si no coinciden → puede ser nuevo o puede que cambiaste los términos
+        //    → verificar Firebase como respaldo → si aceptó ahí, guardar local y seguir
+        //    → si no aceptó → mostrar modal TyC
+        const tycLocalKey    = `tyc_v_${user.tarjeta}`;
+        const versionActual  = await getConfigTycVersion();
+        const versionLocal   = localStorage.getItem(tycLocalKey);
+
+        if (versionLocal === versionActual) {
+            // Ya aceptó esta versión → no molestar
+            if (typeof mostrarPromoMundialSiCorresponde === 'function') {
+                setTimeout(() => mostrarPromoMundialSiCorresponde(), 600);
+            }
+        } else {
+            // No tiene local o es versión vieja → consultar Firebase
+            const tyc = await getTycStatus(user.tarjeta);
+            if (tyc && tyc.aceptado) {
+                // Firebase dice que aceptó → sincronizamos localStorage y seguimos
+                localStorage.setItem(tycLocalKey, versionActual);
+                if (typeof mostrarPromoMundialSiCorresponde === 'function') {
+                    setTimeout(() => mostrarPromoMundialSiCorresponde(), 600);
+                }
+            } else {
+                // Nunca aceptó o rechazó → mostrar modal TyC
+                // Guardamos la versión actual en window para que aceptarTyc() la use
+                window._tycVersionActual = versionActual;
+                if (typeof abrirTyc === 'function') abrirTyc();
+            }
+        }
+    } else {
+        showInlineMessage("El PIN ingresado es incorrecto o no existe.", "error");
+    }
+}
+
+function logout() {
+    // Detenemos todos los listeners antes de limpiar
+    detenerListenerUsuario();
+    detenerListenersGlobales();
+    usuarioActual       = null;
+    _puntosAnteriores   = null;
+
+    // Borramos el PIN de la memoria al salir
+    localStorage.removeItem('puntos_user_pin');
+    // El iris del splash se abre sobre la pantalla y recién ahí recargamos
+    showLoader();
+    setTimeout(() => location.reload(), 750);
+}
+
+function renderAll() {
+    document.getElementById("userName").innerText = usuarioActual.nombre;
+
+    // Primera carga: mostramos sin animación
+    const el = document.getElementById('userPoints');
+    if (el) el.innerText = (usuarioActual.puntos ?? 0).toLocaleString();
+    
+    // Seguimos mostrando el número de tarjeta virtual como parte de la estética de la credencial
+    document.getElementById("cardNumberDisplay").innerText = usuarioActual.tarjeta.replace(/(\d{4})(\d{4})/, '$1 $2');
+
+    renderProgreso();
+    renderPremios();
+    renderHistorial();
+}
+
+function renderProgreso() {
+    const costoProximo = p => p.puntosCanje ?? p.puntos ?? 0;
+    const proximo = premios.find(p => costoProximo(p) > usuarioActual.puntos) || premios[premios.length - 1];
+    const objetivo = costoProximo(proximo);
+    const faltan = Math.max(objetivo - usuarioActual.puntos, 0);
+    const porcentaje = Math.min((usuarioActual.puntos / objetivo) * 100, 100);
+
+    document.getElementById("barraProgreso").style.width = `${porcentaje}%`;
+    document.getElementById("porcentajeTexto").innerText = `${Math.round(porcentaje)}%`;
+    
+    document.getElementById("progresoTexto").innerHTML = faltan > 0 
+        ? `Te faltan <b class="text-white">${faltan} pts</b> para tu <b>${proximo.nombre}</b>`
+        : `<span class="text-blue-400 font-bold">¡Ya podés canjear todos los premios!</span>`;
+}
+
+function renderPremios() {
+    const container = document.getElementById("premiosContainer");
+    container.innerHTML = "";
+
+    if (premios.length === 0) {
+        container.innerHTML = `
+            <div class="col-span-full glass p-10 rounded-3xl text-center text-slate-500 italic text-sm">
+                Próximamente habrá premios disponibles para canjear 🍔
+            </div>`;
+        return;
+    }
+
+    const LIMITE = 5;
+    const hayMas = premios.length > LIMITE;
+
+    premios.forEach((p, i) => {
+        const costoCanje = p.puntosCanje ?? p.puntos ?? 0;
+        const puede = usuarioActual.puntos >= costoCanje;
+        const tieneImagen = p.imagen && p.imagen.trim() !== '';
+        const oculto = i >= LIMITE;
+        const div = document.createElement('div');
+        div.className = `premio-item glass p-6 rounded-3xl flex flex-col justify-between gap-6 transition-all hover:bg-white/[0.05]`;
+        if (oculto) div.style.display = 'none';
+        div.innerHTML = `
+            <div class="flex gap-4">
+                <div class="w-20 h-20 flex-shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-slate-800 flex items-center justify-center">
+                    ${tieneImagen
+                        ? `<img src="${p.imagen}" alt="${p.nombre}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\'text-3xl\'>\u{1F354}</span>'">`
+                        : `<span class="text-3xl">\u{1F354}</span>`
+                    }
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg text-white leading-tight">${p.nombre}</h4>
+                    <p class="text-[11px] text-slate-500 mt-1 uppercase font-semibold">${p.categoria || ''}</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-between border-t border-white/5 pt-4">
+                <span class="text-blue-400 font-black tracking-tighter text-lg">${costoCanje} PTS</span>
+                <button data-idx="${i}" ${puede ? '' : 'disabled'}
+                    class="btn-canjear px-6 py-2 rounded-xl font-bold text-xs uppercase transition-all active:scale-95 ${
+                    puede
+                    ? 'bg-blue-600 shadow-lg shadow-blue-600/20 text-white cursor-pointer'
+                    : 'bg-slate-800 text-slate-500 opacity-40 cursor-not-allowed'
+                }">
+                    ${puede ? '\u{00A1}Pod\u{00E9}s canjear!' : 'Te faltan pts'}
+                </button>
+            </div>
+        `;
+        container.appendChild(div);
+        if (puede) {
+            div.querySelector('.btn-canjear').addEventListener('click', () => abrirCanje(p));
+        }
+    });
+
+    if (hayMas) {
+        const extras = premios.length - LIMITE;
+        const wrapper = document.getElementById('premiosVerMasWrapper');
+        wrapper.innerHTML = `
+            <div class="glass rounded-2xl overflow-hidden mt-2">
+                <button id="btnVerMasPremios" class="ver-mas-btn" style="border-top:none" onclick="toggleVerMasPremios(this)">
+                    <span id="btnVerMasPremiosText">Ver ${extras} canje${extras > 1 ? 's' : ''} más</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </button>
+            </div>`;
+    } else {
+        const wrapper = document.getElementById('premiosVerMasWrapper');
+        if (wrapper) wrapper.innerHTML = '';
+    }
+}
+
+function toggleVerMasPremios(btn) {
+    const container = document.getElementById('premiosContainer');
+    const items = container.querySelectorAll('.premio-item');
+    const textSpan = document.getElementById('btnVerMasPremiosText');
+    const LIMITE = 5;
+    const expandido = btn.classList.contains('expanded');
+    const extras = items.length - LIMITE;
+
+    if (expandido) {
+        items.forEach((el, i) => { if (i >= LIMITE) el.style.display = 'none'; });
+        textSpan.textContent = `Ver ${extras} canje${extras > 1 ? 's' : ''} más`;
+        btn.classList.remove('expanded');
+    } else {
+        items.forEach(el => el.style.display = '');
+        textSpan.textContent = 'Ver menos';
+        btn.classList.add('expanded');
+    }
+}
+
+// ── MODAL DE CANJE ─────────────────────────────────────────
+function abrirCanje(p) {
+    const costoCanje = p.puntosCanje ?? p.puntos ?? 0;
+    const tieneImagen = p.imagen && p.imagen.trim() !== '';
+
+    // Imagen / emoji en el header
+    const thumbEl = document.getElementById('canjeThumb');
+    if (tieneImagen) {
+        thumbEl.innerHTML = `<img src="${p.imagen}" alt="${p.nombre}" class="w-full h-full object-cover rounded-2xl" onerror="this.parentElement.innerHTML='<span class=\'text-3xl\'>🍔</span>'">`;
+    } else {
+        thumbEl.innerHTML = `<span class="text-3xl">🍔</span>`;
+    }
+
+    document.getElementById('canjeNombre').textContent   = p.nombre;
+    document.getElementById('canjeCategoria').textContent = p.categoria || '';
+    document.getElementById('canjePts').textContent      = costoCanje.toLocaleString('es-AR') + ' pts';
+
+    // Mensaje WhatsApp pre-cargado
+    const tarjeta = usuarioActual.tarjeta || '';
+    const nombre  = usuarioActual.nombre  || '';
+    const msg = encodeURIComponent(
+        `Hola! Quiero canjear mi premio: *${p.nombre}* (${costoCanje} pts)
+` +
+        `Nombre: ${nombre}
+` +
+        `Tarjeta: ${tarjeta}`
+    );
+    document.getElementById('canjeBtnWa').onclick = () => {
+        window.open(`https://wa.me/543735468085?text=${msg}`, '_blank');
+    };
+
+    document.getElementById('canjeOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function cerrarCanje() {
+    document.getElementById('canjeOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+function renderHistorial() {
+    const container = document.getElementById("historialContainer");
+    container.innerHTML = "";
+
+    const logs = [...usuarioActual.historial].reverse().slice(0, 5);
+    window.historialActual = logs; // Guardamos la referencia para el comprobante
+
+    logs.forEach((h, index) => {
+        const esSuma = h.puntos > 0;
+        container.innerHTML += `
+            <div onclick="abrirComprobante(${index})" class="flex justify-between items-center p-5 ${index !== logs.length - 1 ? 'border-b border-white/5' : ''} cursor-pointer hover:bg-white/[0.04] transition-colors active:scale-[0.98]">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center ${esSuma ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}">
+                        ${esSuma ? '↑' : '↓'}
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-200">${h.descripcion}</p>
+                        <p class="text-[10px] text-slate-500 uppercase font-black">${h.fecha}</p>
+                    </div>
+                </div>
+                <span class="font-black ${esSuma ? 'text-emerald-400' : 'text-rose-400'}">
+                    ${esSuma ? '+' : ''}${h.puntos}
+                </span>
+            </div>
+        `;
+    });
+}
+
+// ── SISTEMA DE COMPROBANTES ─────────────────────────────────
+
+function abrirComprobante(index) {
+    if (!window.historialActual || !window.historialActual[index]) return;
+    const h = window.historialActual[index];
+    const esSuma = h.puntos > 0;
+    
+    // Rellenamos los datos del modal
+    document.getElementById('compNombre').innerText = usuarioActual.nombre;
+    document.getElementById('compOperacion').innerText = h.descripcion;
+    document.getElementById('compFecha').innerText = h.fecha;
+    document.getElementById('compPuntos').innerText = (esSuma ? '+' : '') + h.puntos;
+    document.getElementById('compPuntos').className = `text-3xl font-black ${esSuma ? 'text-emerald-400' : 'text-rose-400'}`;
+    
+    // Si el historial viejo no tiene idTx generado, mostramos uno temporal para que no quede en blanco
+    document.getElementById('compTx').innerText = h.idTx || 'MQB-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+    
+    // Ocultamos mensajes anteriores
+    document.getElementById('compMensaje').classList.add('hidden');
+    
+    document.getElementById('comprobanteOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function cerrarComprobante() {
+    document.getElementById('comprobanteOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+async function copiarComprobante() {
+    const btn = document.getElementById('btnCopiarComprobante');
+    const textSpan = document.getElementById('btnCopiarComprobanteText');
+    const originalText = textSpan.innerText;
+    const msgDiv = document.getElementById('compMensaje');
+    
+    textSpan.innerText = 'Generando...';
+    btn.disabled = true;
+    msgDiv.classList.add('hidden');
+
+    try {
+        const captureDiv = document.getElementById('comprobanteCaptura');
+        const canvas = await html2canvas(captureDiv, {
+            backgroundColor: getComputedStyle(captureDiv).backgroundColor || '#0f172a', // Fondo base según el tema (claro/oscuro)
+            scale: 3, // Alta calidad
+            useCORS: true // Para que pueda procesar la imagen del logo
+        });
+        
+        canvas.toBlob(async (blob) => {
+            try {
+                // Si el dispositivo/navegador soporta la API Share nativa (WhatsApp, Mail, etc)
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [new File([blob], 'comprobante.png', { type: 'image/png' })] })) {
+                    const file = new File([blob], 'comprobante.png', { type: 'image/png' });
+                    await navigator.share({
+                        title: 'Comprobante Más que Burgers',
+                        files: [file]
+                    });
+                    msgDiv.innerHTML = '<span class="text-emerald-400">¡Compartido con éxito!</span>';
+                } else {
+                    // Fallback para PC o navegadores donde se copia directo al portapapeles
+                    const item = new ClipboardItem({ "image/png": blob });
+                    await navigator.clipboard.write([item]);
+                    msgDiv.innerHTML = '<span class="text-emerald-400">¡Imagen copiada al portapapeles!</span>';
+                }
+            } catch (err) {
+                console.error('Error al compartir/copiar:', err);
+                if (err.name !== 'AbortError') { // Ignora si el usuario canceló el menú nativo de compartir
+                    msgDiv.innerHTML = '<span class="text-rose-400">No se pudo compartir. Tu dispositivo no lo soporta.</span>';
+                }
+            } finally {
+                if(msgDiv.innerHTML !== '') msgDiv.classList.remove('hidden');
+                textSpan.innerText = '¡Listo!';
+                setTimeout(() => {
+                    textSpan.innerText = originalText;
+                    btn.disabled = false;
+                    setTimeout(() => msgDiv.classList.add('hidden'), 2000);
+                }, 2500);
+            }
+        }, 'image/png');
+    } catch (error) {
+        console.error('Error html2canvas:', error);
+        msgDiv.innerHTML = '<span class="text-rose-400">Error al generar la imagen.</span>';
+        msgDiv.classList.remove('hidden');
+        textSpan.innerText = originalText;
+        btn.disabled = false;
+        setTimeout(() => msgDiv.classList.add('hidden'), 3000);
+    }
+}
