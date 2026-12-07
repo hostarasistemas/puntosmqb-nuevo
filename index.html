@@ -1425,6 +1425,86 @@
         :root[data-theme="light"] :is(#recientesContainer, #historialContainer) .text-rose-400 { color: #be123c !important; }
         :is(#recientesContainer, #historialContainer) > div:hover { background: var(--subtle); }
 
+        /* Actividad estilo Mercado Pago: buscador + filtros + grupos por fecha */
+        #historialContainer > .act-group:hover { background: none; }
+        .act-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "buscar boton" "chips chips"; gap: 12px 10px; align-items: center; }
+        .act-tools .act-search { grid-area: buscar; }
+        .act-tools .act-chips { grid-area: chips; }
+        .act-tools .act-refresh { grid-area: boton; }
+        .act-search { position: relative; }
+        .act-search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+        .act-search input { width: 100%; height: 48px; padding: 0 16px 0 46px; border-radius: 999px; border: 0; outline: 0; background: var(--surface); color: var(--text); font-family: inherit; font-size: 14px; -webkit-appearance: none; appearance: none; }
+        .act-search input::placeholder { color: var(--muted); }
+        .act-search input:focus { box-shadow: 0 0 0 2px var(--accent-ink); }
+        .act-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+        .act-chips::-webkit-scrollbar { display: none; }
+        .act-chip { flex-shrink: 0; padding: 8px 16px; border-radius: 999px; border: 0; background: var(--surface); color: var(--text-2); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
+        .act-chip.active { background: var(--text); color: var(--bg); }
+        .act-fecha { font-size: 13px; font-weight: 600; color: var(--text); margin: 0 4px 8px; }
+        .act-group + .act-group { margin-top: 20px; }
+        .act-card { background: var(--surface); border-radius: 26px; overflow: hidden; }
+        .act-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s; }
+        .act-row:last-child { border-bottom: 0; }
+        .act-row:hover, .act-row:active { background: var(--subtle); }
+        .act-hora { display: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .act-ico { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); color: var(--text); display: flex; align-items: center; justify-content: center; }
+        .act-txt { min-width: 0; }
+        .act-txt b { display: block; font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .act-txt small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .act-estado { display: none; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ok); }
+        .act-monto { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; color: var(--text); }
+        .act-monto.pos { color: var(--ok); }
+        /* Botones de actualizar */
+        .btn-refresh-inline { display: inline-flex; vertical-align: middle; align-items: center; justify-content: center; width: 22px; height: 22px; margin-left: 6px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.2); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .btn-refresh-inline:active { transform: scale(.9); }
+        .saldo-chip[role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s; }
+        .saldo-chip[role="button"]:active { transform: scale(.96); }
+        .act-refresh { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--accent); color: #111; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .act-refresh .t-largo { display: none; }
+        @media (min-width: 560px) { .act-refresh .t-corto { display: none; } .act-refresh .t-largo { display: inline; } }
+        .chip-refresh { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: #111; font-style: normal; font-size: 11px; font-weight: 700; }
+        #vista-actividad .chip-refresh { display: none; }
+        .act-refresh:active { transform: scale(.95); }
+        body.actualizando .ico-refresh { animation: spin .8s linear infinite; }
+        .mqb-toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); transform: translate(-50%, 12px); max-width: calc(100vw - 32px); padding: 11px 18px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 13px; font-weight: 600; z-index: 100000; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
+        .mqb-toast.show { opacity: 1; transform: translate(-50%, 0); }
+        @media (min-width: 1024px) { .mqb-toast { bottom: 32px; } }
+        /* Canjes y Cuenta en PC (en celular no cambia nada) */
+        @media (min-width: 1024px) {
+            #vista-canjes .canjes-wide { max-width: 1180px; }
+            #vista-canjes #premiosContainer { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+            #vista-mas .mas-wide { max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 24px; align-items: start; }
+            #vista-mas .mas-wide > * { margin-top: 0; }
+            #vista-mas .mas-wide > .v-head, #vista-mas .mas-wide > p { grid-column: 1 / -1; }
+            #vista-mas .mas-wide > .profile-card, #vista-mas .mas-wide > .menu-list, #vista-mas .mas-wide > .btn-salir { grid-column: 1; }
+            #vista-mas .mas-wide > .app-footer { grid-column: 2; grid-row: 2 / span 3; }
+        }
+        /* Sumar puntos en PC: lista a la izquierda, "Cómo funciona" a la derecha */
+        @media (min-width: 1024px) {
+            #vista-sumar .sumar-wide { max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+            #vista-sumar .sumar-wide > * { margin-top: 0; }
+            #vista-sumar .sumar-wide > .v-head { grid-column: 1 / -1; }
+            #vista-sumar .sumar-wide > .m-steps { position: sticky; top: 24px; }
+        }
+        #vista-actividad .act-wide { max-width: 680px; }
+        @media (min-width: 1024px) {
+            #vista-actividad .act-wide { max-width: 1180px; }
+            .act-tools { display: flex; align-items: center; gap: 14px; }
+            .act-tools .act-refresh { margin-left: auto; height: 44px; }
+            .act-search { flex: 0 1 560px; }
+            .act-row { grid-template-columns: 64px 44px minmax(0, 1fr) 190px 150px; gap: 18px; padding: 16px 28px; }
+            .act-ico { width: 48px; height: 48px; }
+            .act-txt b { font-size: 15px; }
+            .act-monto { font-size: 15px; }
+            .act-fecha { margin-left: 8px; }
+        }
+        .act-vacio { text-align: center; padding: 56px 24px; color: var(--muted); font-size: 13px; font-weight: 600; }
+        @media (min-width: 560px) {
+            .act-row { grid-template-columns: 44px 40px minmax(0, 1fr) 100px 90px; gap: 14px; }
+            .act-hora, .act-estado { display: flex; }
+            .act-inline { display: none; }
+        }
+
         /* Foto de perfil */
         .m-avatar img, .profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .avatar-edit { position: relative; flex-shrink: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1958,7 +2038,7 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 
                         <div class="wc-row wc-mid">
                             <div>
-                                <p class="wc-label">Puntos disponibles</p>
+                                <p class="wc-label">Puntos disponibles <button type="button" class="btn-refresh-inline" onclick="actualizarDatos()" aria-label="Actualizar puntos" title="Actualizar puntos"><svg class="ico-refresh" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></p>
                                 <span id="userPoints" class="wc-points">0</span>
                             </div>
                             <div class="wc-pin">
@@ -2049,13 +2129,13 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 
         <!-- ═════════════ VISTA: CANJES ═════════════ -->
         <div id="vista-canjes" class="vista">
-            <div class="vista-wide">
+            <div class="vista-wide canjes-wide">
                 <div class="v-head">
                     <div>
                         <h2 class="v-title">Canjes</h2>
                         <p class="v-sub">Elegí tu premio y canjealo en caja.</p>
                     </div>
-                    <div class="saldo-chip"><span>Tus puntos</span><b class="saldo-pts">0</b></div>
+                    <div class="saldo-chip" role="button" tabindex="0" title="Actualizar puntos" onclick="actualizarDatos()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();actualizarDatos()}"><span>Tus puntos</span><b class="saldo-pts">0</b><i class="chip-refresh"><svg class="ico-refresh" xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Actualizar</i></div>
                 </div>
                 <section id="seccionPremios" class="anim-fadein delay-3">
                                         <div id="premiosContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -2066,13 +2146,13 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 
         <!-- ═════════════ VISTA: SUMAR PUNTOS ═════════════ -->
         <div id="vista-sumar" class="vista">
-            <div class="vista-narrow space-y-6">
+            <div class="vista-narrow sumar-wide space-y-6">
                 <div class="v-head" style="margin-bottom:0">
                     <div>
                         <h2 class="v-title">Sumar puntos</h2>
                         <p class="v-sub">Estos productos te dan puntos cuando los pedís.</p>
                     </div>
-                    <div class="saldo-chip"><span>Tus puntos</span><b class="saldo-pts">0</b></div>
+                    <div class="saldo-chip" role="button" tabindex="0" title="Actualizar puntos" onclick="actualizarDatos()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();actualizarDatos()}"><span>Tus puntos</span><b class="saldo-pts">0</b><i class="chip-refresh"><svg class="ico-refresh" xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Actualizar</i></div>
                 </div>
 
                 <section id="seccionGana" class="anim-fadein delay-2">
@@ -2158,7 +2238,7 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 
         <!-- ═════════════ VISTA: CUENTA ═════════════ -->
         <div id="vista-mas" class="vista">
-            <div class="vista-narrow space-y-5">
+            <div class="vista-narrow mas-wide space-y-5">
                 <div class="v-head" style="margin-bottom:0">
                     <div>
                         <h2 class="v-title">Cuenta</h2>
@@ -2240,7 +2320,7 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 
         <!-- ═════════════ VISTA: ACTIVIDAD ═════════════ -->
         <div id="vista-actividad" class="vista">
-            <div class="vista-narrow space-y-5">
+            <div class="vista-narrow act-wide space-y-5">
                 <div class="v-head" style="margin-bottom:0">
                     <div class="v-head-main">
                         <button type="button" class="back-btn" onclick="irA('inicio')" aria-label="Volver al inicio">
@@ -2251,10 +2331,23 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
                             <p class="v-sub" id="actividadSubtitulo">Historial de movimientos</p>
                         </div>
                     </div>
-                    <div class="saldo-chip"><span>Tus puntos</span><b class="saldo-pts">0</b></div>
+                    <div class="saldo-chip" role="button" tabindex="0" title="Actualizar puntos" onclick="actualizarDatos()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();actualizarDatos()}"><span>Tus puntos</span><b class="saldo-pts">0</b><i class="chip-refresh"><svg class="ico-refresh" xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Actualizar</i></div>
                 </div>
 
-                <div id="historialContainer" class="m-list divide-y divide-white/[0.04]"></div>
+                <div class="act-tools">
+                    <label class="act-search">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input id="actividadBuscar" type="search" placeholder="Buscar" autocomplete="off" oninput="actividadBuscar(this.value)" aria-label="Buscar en la actividad">
+                    </label>
+                    <div class="act-chips" id="actividadChips">
+                        <button type="button" class="act-chip active" data-f="todos" onclick="actividadFiltrar('todos')">Todos</button>
+                        <button type="button" class="act-chip" data-f="suma" onclick="actividadFiltrar('suma')">Puntos sumados</button>
+                        <button type="button" class="act-chip" data-f="resta" onclick="actividadFiltrar('resta')">Canjes</button>
+                    </div>
+                    <button type="button" class="act-refresh" onclick="actualizarDatos()"><svg class="ico-refresh" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span class="t-corto">Actualizar</span><span class="t-largo">Actualizar listado</span></button>
+                </div>
+
+                <div id="historialContainer"></div>
             </div>
         </div>
 
@@ -2814,44 +2907,163 @@ function obtenerSaludo() {
             ? `${logs.length} movimiento${logs.length !== 1 ? 's' : ''} registrado${logs.length !== 1 ? 's' : ''}`
             : 'Sin movimientos aún';
 
-        if (logs.length === 0) {
-            container.innerHTML = `
-                <div class="flex flex-col items-center justify-center py-16 px-6 text-center gap-3">
-                    <div class="w-14 h-14 rounded-2xl bg-slate-800/60 border border-white/5 flex items-center justify-center mb-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-                        </svg>
-                    </div>
-                    <p class="text-slate-500 text-sm font-bold">Sin actividad registrada</p>
-                    <p class="text-slate-600 text-xs">Tus movimientos de puntos aparecerán acá</p>
-                </div>`;
+        pintarActividad();
+    };
+
+    /* ── ACTIVIDAD estilo Mercado Pago: agrupada por fecha ── */
+    var actFiltro = 'todos', actQuery = '';
+    var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+    function actEsc(t) {
+        return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    // Acepta "dd/mm/aaaa, HH:MM", ISO, timestamps y {seconds} de Firestore
+    function actParseFecha(f) {
+        if (f == null || f === '') return null;
+        if (typeof f === 'number') return new Date(f);
+        if (typeof f === 'object') {
+            if (typeof f.toDate === 'function') return f.toDate();
+            if (typeof f.seconds === 'number') return new Date(f.seconds * 1000);
+            return null;
+        }
+        var t = String(f).trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(t)) { var iso = new Date(t); return isNaN(iso) ? null : iso; }
+        var m = t.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?:[,\sT]+(\d{1,2}):(\d{2}))?/);
+        if (m) {
+            var y = +m[3]; if (y < 100) y += 2000;
+            return new Date(y, +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0));
+        }
+        var d = new Date(t);
+        return isNaN(d) ? null : d;
+    }
+    function actHora(d) {
+        return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
+    function actEtiquetaDia(d) {
+        var base = d.getDate() + ' de ' + MESES[d.getMonth()];
+        return d.getFullYear() !== new Date().getFullYear() ? base + ' de ' + d.getFullYear() : base;
+    }
+    var ICO_SUMA  = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/></svg>';
+    var ICO_RESTA = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>';
+    var ICO_OK    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.4-4-4 1.4-1.4 2.6 2.6 5-5 1.4 1.4-6.4 6.4z"/></svg>';
+
+    window.pintarActividad = function () {
+        var container = document.getElementById('historialContainer');
+        if (!container) return;
+        var logs = window.historialActual || [];
+        var q = actQuery.trim().toLowerCase();
+
+        // Conservamos el índice original: abrirComprobante(index) lo usa
+        var items = [];
+        logs.forEach(function (h, index) {
+            var suma = h.puntos > 0;
+            if (actFiltro === 'suma' && !suma) return;
+            if (actFiltro === 'resta' && suma) return;
+            var sub = suma ? 'Puntos acreditados' : 'Canje de premio';
+            if (q && (String(h.descripcion || '') + ' ' + sub + ' ' + String(h.fecha || '') + ' ' + h.puntos).toLowerCase().indexOf(q) === -1) return;
+            items.push({ h: h, index: index, suma: suma, sub: sub, d: actParseFecha(h.fecha) });
+        });
+
+        if (!items.length) {
+            container.innerHTML = '<div class="act-card"><div class="act-vacio">' +
+                (logs.length ? 'No encontramos movimientos con ese filtro' : 'Todavía no tenés movimientos<br><span style="font-weight:400">Tus movimientos de puntos aparecerán acá</span>') +
+                '</div></div>';
             return;
         }
 
-        logs.forEach((h, index) => {
-            const esSuma = h.puntos > 0;
-            const div = document.createElement('div');
-            // Se añaden clases para que sea clickeable
-            div.className = 'historial-item flex justify-between items-center px-4 sm:px-5 py-4 cursor-pointer transition-colors active:scale-[0.98]';
-            div.setAttribute('onclick', `abrirComprobante(${index})`);
-            div.innerHTML = `
-                <div class="flex items-center gap-3.5">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${esSuma ? 'bg-emerald-500/10' : 'bg-rose-500/10'}">
-                        ${esSuma
-                            ? `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`
-                            : `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>`
-                        }
-                    </div>
-                    <div>
-                        <p class="text-xs sm:text-sm font-bold text-slate-200 leading-tight">${h.descripcion}</p>
-                        <p class="text-[9px] sm:text-[10px] text-slate-500 uppercase font-black mt-0.5">${h.fecha}</p>
-                    </div>
-                </div>
-                <span class="font-black tabular-nums text-xs sm:text-sm ml-3 flex-shrink-0 ${esSuma ? 'text-emerald-400' : 'text-rose-400'}">
-                    ${esSuma ? '+' : ''}${h.puntos}
-                </span>`;
-            container.appendChild(div);
+        // Agrupar por día manteniendo el orden (más recientes primero)
+        var grupos = [], porClave = {};
+        items.forEach(function (it) {
+            var clave = it.d ? it.d.getFullYear() + '-' + it.d.getMonth() + '-' + it.d.getDate() : 'sin-fecha';
+            if (!porClave[clave]) {
+                porClave[clave] = { label: it.d ? actEtiquetaDia(it.d) : 'Sin fecha', items: [] };
+                grupos.push(porClave[clave]);
+            }
+            porClave[clave].items.push(it);
         });
+
+        container.innerHTML = grupos.map(function (g) {
+            return '<div class="act-group"><p class="act-fecha">' + actEsc(g.label) + '</p><div class="act-card">' +
+                g.items.map(function (it) {
+                    var hora = it.d ? actHora(it.d) : '';
+                    var monto = (it.suma ? '+' : '- ') + Math.abs(it.h.puntos).toLocaleString('es-AR') + ' pts';
+                    return '<div class="act-row" onclick="abrirComprobante(' + it.index + ')">' +
+                        '<span class="act-hora">' + (hora || '') + '</span>' +
+                        '<span class="act-ico">' + (it.suma ? ICO_SUMA : ICO_RESTA) + '</span>' +
+                        '<div class="act-txt"><b>' + actEsc(it.h.descripcion) + '</b>' +
+                            '<small>' + it.sub + (hora ? '<span class="act-inline"> · ' + hora + '</span>' : '') + '</small></div>' +
+                        '<span class="act-estado">' + ICO_OK + 'Aprobado</span>' +
+                        '<span class="act-monto' + (it.suma ? ' pos' : '') + '">' + monto + '</span>' +
+                    '</div>';
+                }).join('') +
+            '</div></div>';
+        }).join('');
+    };
+
+    window.actividadBuscar = function (v) { actQuery = v || ''; pintarActividad(); };
+    window.actividadFiltrar = function (f) {
+        actFiltro = f;
+        document.querySelectorAll('#actividadChips .act-chip').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-f') === f);
+        });
+        pintarActividad();
+    };
+
+    /* ── ACTUALIZAR DATOS sin recargar la página ── */
+    var _actualizando = false;
+    function mqbToast(msg) {
+        var t = document.getElementById('mqbToast');
+        if (!t) { t = document.createElement('div'); t.id = 'mqbToast'; t.className = 'mqb-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+        t.textContent = msg;
+        void t.offsetWidth;
+        t.classList.add('show');
+        clearTimeout(t._h);
+        t._h = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    }
+    window.actualizarDatos = async function () {
+        if (_actualizando || typeof usuarioActual === 'undefined' || !usuarioActual) return;
+        _actualizando = true;
+        document.body.classList.add('actualizando');
+        var inicio = Date.now();
+        var ok = false;
+        try {
+            // 1) Puntos e historial del usuario: lectura directa al servidor (sin caché)
+            var snap = await db.collection('usuarios').doc(usuarioActual.tarjeta).get({ source: 'server' });
+            if (snap.exists) {
+                var nuevos = snap.data();
+                var antes = usuarioActual.puntos ?? 0;
+                var ahora = nuevos.puntos ?? 0;
+                usuarioActual = nuevos;
+                if (ahora !== antes) {
+                    _puntosAnteriores = antes;
+                    animarPuntos(ahora);
+                    _puntosAnteriores = ahora;
+                }
+                renderProgreso();
+                renderPremios();
+                renderHistorial();
+                ok = true;
+            }
+            // 2) Productos / premios (si falla, lo de arriba ya quedó actualizado)
+            try {
+                if (typeof initProductos === 'function') {
+                    await initProductos();
+                    if (typeof window._onProductosActualizados === 'function') window._onProductosActualizados();
+                }
+            } catch (e2) { console.warn('[Actualizar] productos:', e2); }
+        } catch (e) {
+            console.warn('[Actualizar]', e);
+            ok = false;
+        }
+        // que el giro se alcance a ver aunque responda rápido
+        var resto = Math.max(0, 700 - (Date.now() - inicio));
+        setTimeout(function () {
+            document.body.classList.remove('actualizando');
+            _actualizando = false;
+            mqbToast(ok ? 'Datos actualizados' : 'No pudimos actualizar. Revisá tu conexión.');
+        }, resto);
     };
 
     /* OVERRIDE renderPremios — compacto en mobile, con ver más / ver menos */
@@ -3503,7 +3715,7 @@ function obtenerSaludo() {
 (function () {
     // ── Router de vistas: #inicio · #canjes · #sumar · #mas ──
     var VISTAS = ['inicio', 'canjes', 'sumar', 'mas', 'actividad'];
-    var PADRE  = { actividad: 'inicio' }; // sub-pantallas: resaltan la pestaña de la que cuelgan
+    var PADRE  = {}; // sub-pantallas que resaltan otra pestaña (Actividad no resalta ninguna)
     var ALIAS  = { seccionPremios: 'canjes', seccionGana: 'sumar', cuenta: 'mas' };
     var actual = null;
 
