@@ -237,59 +237,6 @@
         .pin-btn:hover { color: rgba(255,255,255,0.5); }
         .pin-btn.active { color: #60a5fa; }
 
-        /* BOTÓN INSTALAR PWA */
-        #installBanner {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            z-index: 9999;
-            display: flex; align-items: center; gap: 10px;
-            padding: 10px 16px 10px 12px;
-            background: rgba(10,10,20,0.92);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 999px;
-            box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(37,99,235,0.15);
-            white-space: nowrap;
-            animation: slideUp 0.4s cubic-bezier(.22,1,.36,1) both;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        #installBanner:hover { box-shadow: 0 12px 50px rgba(0,0,0,0.7), 0 0 0 1px rgba(37,99,235,0.3); }
-        #installBanner:active { transform: translateX(-50%) scale(0.97); }
-        #installBanner.hidden { display: none; }
-
-        .install-icon {
-            width: 32px; height: 32px; flex-shrink: 0;
-            border-radius: 8px; overflow: hidden;
-        }
-        .install-icon img { width: 100%; height: 100%; object-fit: cover; }
-
-        .install-texts { display: flex; flex-direction: column; line-height: 1.2; }
-        .install-title { font-size: 11px; font-weight: 800; color: #fff; }
-        .install-sub   { font-size: 9px;  font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; }
-
-        .install-pill {
-            padding: 5px 12px;
-            background: var(--blue);
-            border-radius: 999px;
-            font-size: 10px; font-weight: 800; color: #fff;
-            text-transform: uppercase; letter-spacing: 0.08em;
-            box-shadow: 0 0 16px rgba(37,99,235,0.4);
-        }
-
-        .install-close {
-            background: none; border: none; cursor: pointer;
-            color: #475569; padding: 2px; margin-left: 2px;
-            display: flex; align-items: center;
-            -webkit-tap-highlight-color: transparent;
-            transition: color 0.2s;
-        }
-        .install-close:hover { color: #94a3b8; }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateX(-50%) translateY(16px); }
-            to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-        }
-
         /* Barrita de arrastre (modal "Cómo instalar") */
         .drag-handle {
             /* Zona táctil generosa */
@@ -309,24 +256,6 @@
         }
         .drag-handle:active { cursor: grabbing; }
         @media (min-width: 640px) { .drag-handle { display: none; } }
-
-        /* MODAL COMPROBANTE */
-        #comprobanteOverlay {
-            position: fixed; inset: 0; z-index: 100000;
-            background: rgba(5,5,8,0.95);
-            opacity: 0; pointer-events: none;
-            transition: opacity 0.3s ease;
-            display: flex; align-items: center; justify-content: center;
-            padding: 1rem;
-        }
-        #comprobanteOverlay.open { opacity: 1; pointer-events: all; }
-        
-        #comprobantePanel {
-            width: 100%; max-width: 380px;
-            transform: scale(0.95);
-            transition: transform 0.4s cubic-bezier(.22,1,.36,1);
-        }
-        #comprobanteOverlay.open #comprobantePanel { transform: scale(1); }
 
         /* MODAL TÉRMINOS Y CONDICIONES */
         #tycOverlay {
@@ -374,11 +303,10 @@
         .tyc-body {
             overflow-y: auto; flex: 1;
             padding: 20px;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255,255,255,0.08) transparent;
+            min-height: 0;
         }
-        .tyc-body::-webkit-scrollbar { width: 3px; }
-        .tyc-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.09); border-radius: 4px; }
+        /* La barra usa el estilo global (visible en PC, oculta en celular), un poco más marcada */
+        .tyc-body::-webkit-scrollbar-thumb { background-color: var(--sb-thumb-hover); }
 
         .tyc-footer {
             flex-shrink: 0;
@@ -1096,7 +1024,6 @@
             .m-nav { display: flex; }
             .app-main { padding-top: 14px; padding-bottom: 120px; }
             .app-footer { padding-bottom: 120px; }
-            #installBanner { bottom: 96px; }
         }
 
         /* ---------- Saludo ---------- */
@@ -1550,6 +1477,12 @@
         @media (min-width: 1024px) and (pointer: fine) {
             html { scrollbar-gutter: stable; }
         }
+        /* Con un modal abierto se libera ese espacio para que el fondo oscuro cubra todo el ancho
+           (si no, queda una franja clara a la derecha). El padding evita que el contenido se corra. */
+        @media (min-width: 1024px) and (pointer: fine) {
+            html:has(> body[style*="overflow: hidden"]) { scrollbar-gutter: auto; }
+            body[style*="overflow: hidden"] { padding-right: var(--sbw, 12px); }
+        }
 
         /* Celular / tablet (PWA instalada): sin barra visible, el scroll sigue funcionando igual */
         @media (max-width: 1023px), (pointer: coarse) {
@@ -1614,6 +1547,9 @@
         .act-estado { display: none; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ok); }
         .act-monto { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; color: var(--text); }
         .act-monto.pos { color: var(--ok); }
+        .act-ico.anulado { background: rgba(244,63,94,0.14); color: #f43f5e; }
+        .act-estado.anulado, .act-estado.anulado svg { color: #f43f5e; }
+        .act-estado.anulado svg { width: 16px; height: 16px; }
         /* Botones de actualizar */
         .btn-refresh-inline { display: inline-flex; vertical-align: middle; align-items: center; justify-content: center; width: 22px; height: 22px; margin-left: 6px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.2); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .btn-refresh-inline:active { transform: scale(.9); }
@@ -1633,6 +1569,13 @@
         @media (min-width: 1024px) {
             #vista-canjes .canjes-wide { max-width: 1180px; }
             #vista-canjes #premiosContainer { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+            /* Sumar puntos: mismo ancho y grilla de 3 columnas que Canjes */
+            #vista-sumar .sumar-wide { max-width: 1180px; }
+            #vista-sumar #ganaPuntosContainer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; background: none; border-radius: 0; box-shadow: none; overflow: visible; }
+            #vista-sumar #ganaPuntosContainer > * { grid-column: auto; margin: 0; border: 0; }
+            #vista-sumar #ganaPuntosContainer > :not(.gana-item) { grid-column: 1 / -1; }
+            #vista-sumar #ganaPuntosContainer .gana-item { background: var(--surface); border-radius: 22px; padding: 18px 16px; }
+            :root[data-theme="light"] #vista-sumar #ganaPuntosContainer .gana-item { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px -10px rgba(0,0,0,.12); }
             #vista-mas .mas-wide { max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 24px; align-items: start; }
             #vista-mas .mas-wide > * { margin-top: 0; }
             #vista-mas .mas-wide > .v-head, #vista-mas .mas-wide > p { grid-column: 1 / -1; }
@@ -2022,7 +1965,7 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
    Es lo más caro de pintar en un celular; el oscurecimiento del fondo se mantiene. */
 @media (hover: none) and (pointer: coarse) {
     #comprobanteOverlay, #tycOverlay, #canjeOverlay, #howToInstallOverlay, #logoutOverlay,
-    .sheet-overlay, #promoMuteBtn, .promo-x-btn, #installBanner, #installToast, .glass {
+    .sheet-overlay, #promoMuteBtn, .promo-x-btn, #installToast, .glass {
         backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
     }
 }
@@ -2050,21 +1993,242 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
     </div>
 </div>
 
-<div id="installBanner" class="hidden" role="button" aria-label="Instalar aplicación" onclick="triggerInstall()">
-    <div class="install-icon">
-        <img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" alt="Logo">
+<!-- AVISO INSTALAR PWA · wallet style (PC / Android / iOS) -->
+<style>
+    #mqbInstallBanner {
+        position: fixed;
+        left: 14px;
+        right: 14px;
+        bottom: calc(88px + env(safe-area-inset-bottom, 0px)); /* arriba de la barra inferior del celular */
+        z-index: 99980;
+        margin: 0 auto;
+        max-width: 390px;
+        background: var(--surface, #111115);
+        color: var(--text, #ffffff);
+        border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+        border-radius: 24px;
+        padding: 16px;
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.48);
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        opacity: 0;
+        visibility: hidden; /* cerrado: no recibe foco ni toques */
+        transform: translateY(22px) scale(0.97);
+        pointer-events: none;
+        transition: opacity 0.28s ease, transform 0.36s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .36s;
+    }
+    #mqbInstallBanner.open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+        pointer-events: all;
+        transition-delay: 0s;
+    }
+    @media (min-width: 1024px) {
+        #mqbInstallBanner {
+            left: auto;
+            right: 24px;
+            bottom: 24px;
+            width: 372px;
+            margin: 0;
+        }
+    }
+    :root[data-theme="light"] #mqbInstallBanner { box-shadow: 0 18px 45px rgba(0, 0, 0, 0.16); }
+
+    .mqb-inst-top { display: flex; align-items: center; gap: 12px; }
+    .mqb-inst-icon {
+        width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+        background: var(--surface-2, #1b1b21);
+        border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+        padding: 6px; display: flex; align-items: center; justify-content: center;
+    }
+    .mqb-inst-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .mqb-inst-info { min-width: 0; flex: 1; }
+    .mqb-inst-pill {
+        display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.03em;
+        padding: 2px 8px; border-radius: 999px; margin-bottom: 3px;
+        background: var(--accent-tint, rgba(255, 210, 90, 0.16));
+        color: var(--accent-ink, #ffd25a);
+    }
+    .mqb-inst-title { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.25; color: var(--text, #ffffff); }
+    .mqb-inst-sub { margin: 2px 0 0; font-size: 12px; line-height: 1.35; color: var(--muted, #8b8b96); }
+    .mqb-inst-close {
+        width: 30px; height: 30px; border-radius: 50%; border: 0; flex-shrink: 0; align-self: flex-start;
+        background: var(--surface-2, #1b1b21); color: var(--muted, #8b8b96);
+        font-size: 15px; line-height: 1; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .mqb-inst-close:active { transform: scale(0.92); }
+
+    .mqb-inst-actions { display: flex; gap: 8px; }
+    .mqb-inst-later {
+        flex: 1; padding: 11px 12px; border-radius: 999px; border: 0;
+        background: var(--surface-2, #1b1b21); color: var(--text, #ffffff);
+        font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .mqb-inst-cta {
+        flex: 2; padding: 11px 16px; border-radius: 999px; border: 0;
+        background: var(--cta-bg, #ffffff); color: var(--cta-fg, #0a0a0a);
+        font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .mqb-inst-later:active, .mqb-inst-cta:active { transform: scale(0.97); }
+
+    .mqb-inst-ios {
+        display: none; padding: 10px 12px; border-radius: 14px;
+        background: var(--surface-2, #1b1b21);
+        font-size: 12px; line-height: 1.4; color: var(--text, #ffffff);
+        align-items: center; gap: 8px;
+    }
+    #mqbInstallBanner[data-platform="ios"] .mqb-inst-actions { display: none; }
+    #mqbInstallBanner[data-platform="ios"] .mqb-inst-ios { display: flex; }
+    .mqb-ios-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 22px; height: 22px; border-radius: 6px;
+        background: rgba(56, 189, 248, 0.16); color: #38bdf8;
+        vertical-align: middle; margin: 0 2px;
+    }
+    :root[data-theme="light"] .mqb-ios-badge { background: rgba(2, 132, 199, 0.12); color: #0284c7; }
+    @media (prefers-reduced-motion: reduce) { #mqbInstallBanner { transition: none; } }
+</style>
+
+<aside id="mqbInstallBanner" data-platform="mobile" aria-live="polite">
+    <div class="mqb-inst-top">
+        <div class="mqb-inst-icon">
+            <img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" alt="Más que Burgers">
+        </div>
+        <div class="mqb-inst-info">
+            <span class="mqb-inst-pill" id="mqbInstPlatformTag">App móvil</span>
+            <h3 class="mqb-inst-title">Instalá Más que Burgers</h3>
+            <p class="mqb-inst-sub">Entrá directo a tus puntos y canjes desde tu inicio.</p>
+        </div>
+        <button type="button" class="mqb-inst-close" id="mqbInstClose" aria-label="Cerrar aviso">✕</button>
     </div>
-    <div class="install-texts">
-        <span class="install-title">Más que Burgers</span>
-        <span class="install-sub">Instalá la app</span>
+
+    <div class="mqb-inst-actions">
+        <button type="button" class="mqb-inst-later" id="mqbInstLater">Ahora no</button>
+        <button type="button" class="mqb-inst-cta" id="mqbInstBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span id="mqbInstBtnLabel">Instalar app</span>
+        </button>
     </div>
-    <span class="install-pill">Instalar</span>
-    <button class="install-close" onclick="dismissInstall(event)" aria-label="Cerrar">
-        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
-    </button>
-</div>
+
+    <div class="mqb-inst-ios">
+        <span>
+            Tocá
+            <span class="mqb-ios-badge" aria-label="Compartir">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                    <polyline points="16 6 12 2 8 6"/>
+                    <line x1="12" y1="2" x2="12" y2="15"/>
+                </svg>
+            </span>
+            <b>Compartir</b> y elegí <b>"Agregar a inicio"</b>.
+        </span>
+    </div>
+</aside>
+
+<script>
+(function () {
+    var banner     = document.getElementById('mqbInstallBanner');
+    var btnInstall = document.getElementById('mqbInstBtn');
+    var btnLabel   = document.getElementById('mqbInstBtnLabel');
+    var tagEl      = document.getElementById('mqbInstPlatformTag');
+    var btnClose   = document.getElementById('mqbInstClose');
+    var btnLater   = document.getElementById('mqbInstLater');
+    var KEY_DISMISS = 'mqb_pwa_dismissed_at';
+    var COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // después de "Ahora no", no vuelve a molestar por 7 días
+    var promptEvent = window.deferredPrompt || null;
+
+    var esStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    var ua = navigator.userAgent || '';
+    var esIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // En iPhone solo Safari instala "Agregar a inicio" de forma confiable; en otros navegadores sigue el toast "Usá Safari"
+    var esSafari = /Safari/.test(ua) && !/Chrome|CriOS|FxiOS|OPiOS|mercury/.test(ua);
+    var esDesktop = window.innerWidth >= 1024 && !/Android|iPhone|iPad|iPod/i.test(ua);
+
+    function enCooldown() {
+        try {
+            var ts = parseInt(localStorage.getItem(KEY_DISMISS) || '0', 10);
+            return ts && (Date.now() - ts < COOLDOWN_MS);
+        } catch (e) { return false; }
+    }
+    function guardarDescarte() {
+        try { localStorage.setItem(KEY_DISMISS, String(Date.now())); } catch (e) {}
+    }
+
+    window.mostrarAvisoInstalar = function (forzar, modoSimulado) {
+        if (!forzar && (esStandalone || enCooldown())) return;
+        var modo = modoSimulado || (esIOS ? 'ios' : (esDesktop ? 'desktop' : 'mobile'));
+        banner.setAttribute('data-platform', modo);
+        tagEl.textContent = modo === 'ios' ? 'iPhone · Safari' : (modo === 'desktop' ? 'Acceso rápido PC' : 'App móvil');
+        if (btnLabel) btnLabel.textContent = modo === 'desktop' ? 'Instalar en PC' : 'Instalar app';
+        banner.classList.add('open');
+    };
+
+    window.cerrarAvisoInstalar = function (recordar) {
+        banner.classList.remove('open');
+        if (recordar) guardarDescarte();
+    };
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        promptEvent = e;
+        window.deferredPrompt = e;
+        setTimeout(function () { window.mostrarAvisoInstalar(false); }, 2500);
+    });
+
+    btnInstall.addEventListener('click', function () {
+        if (!promptEvent) {
+            // Sin instalación nativa disponible: mostrar la guía "Cómo instalar" de la app
+            window.cerrarAvisoInstalar(false);
+            if (typeof abrirComoInstalar === 'function') abrirComoInstalar();
+            return;
+        }
+        promptEvent.prompt();
+        promptEvent.userChoice.then(function (res) {
+            promptEvent = null;
+            window.deferredPrompt = null;
+            window.cerrarAvisoInstalar(res && res.outcome !== 'accepted');
+        });
+    });
+
+    btnClose.addEventListener('click', function () { window.cerrarAvisoInstalar(true); });
+    btnLater.addEventListener('click', function () { window.cerrarAvisoInstalar(true); });
+
+    window.addEventListener('appinstalled', function () {
+        window.cerrarAvisoInstalar(false);
+        promptEvent = null;
+        window.deferredPrompt = null;
+        // Ocultar también el banner de "Sumar puntos" y marcar el botón del footer
+        var inlineBanner = document.getElementById('installInlineBanner');
+        if (inlineBanner) inlineBanner.style.display = 'none';
+        var footerBtn = document.getElementById('btnComoInstalar');
+        if (footerBtn) footerBtn.classList.add('pwa-installed');
+    });
+
+    if (esIOS && esSafari && !esStandalone && !enCooldown()) {
+        setTimeout(function () { window.mostrarAvisoInstalar(false, 'ios'); }, 2500);
+    }
+
+    // Para ver el aviso sin esperar: ?test-install  ·  ?test-install=ios  ·  ?test-install=desktop
+    var params = new URLSearchParams(window.location.search);
+    if (params.has('test-install')) {
+        var m = params.get('test-install');
+        setTimeout(function () {
+            window.mostrarAvisoInstalar(true, m === 'ios' ? 'ios' : (m === 'desktop' ? 'desktop' : null));
+        }, 400);
+    }
+})();
+</script>
 
 <div id="installToast">
     <div class="toast-icon" id="toastIcon"></div>
@@ -2261,7 +2425,7 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
                         <span class="m-quick-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span>Actividad</span>
                     </button>
                     <button type="button" class="m-quick-item" onclick="abrirAyuda()">
-                        <span class="m-quick-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span>Ayuda</span>
+                        <span class="m-quick-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span>Ayuda</span>
                     </button>
                     <button id="btnComoInstalar" class="m-quick-item" onclick="abrirComoInstalar()">
                         <span class="m-quick-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span>Instalar</span>
@@ -2511,63 +2675,287 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 
 </div>
 
+<!-- MODAL COMPROBANTE · Ticket gourmet -->
+<style>
+#comprobanteOverlay {
+    --tk-notch: var(--bg); /* color de las muescas = color del fondo oscurecido detrás del ticket */
+    position: fixed; inset: 0; z-index: 100000;
+    background: var(--scrim);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; overflow-y: auto;
+    opacity: 0; pointer-events: none;
+    transition: opacity .28s ease;
+}
+:root[data-theme="light"] #comprobanteOverlay { --tk-notch: #7e7e84; } /* en claro el fondo se ve gris por el scrim */
+#comprobanteOverlay.open { opacity: 1; pointer-events: all; }
+
+#comprobantePanel {
+    width: 100%; max-width: 390px; margin: auto;
+    display: flex; flex-direction: column; gap: 14px;
+    transform: translateY(18px) scale(.96);
+    transition: transform .38s cubic-bezier(.22, 1, .36, 1);
+}
+#comprobanteOverlay.open #comprobantePanel { transform: none; }
+
+#comprobanteCaptura {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    overflow: hidden;
+    position: relative;
+}
+
+.mqb-tk-top { padding: 22px 22px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mqb-tk-logo-wrap { flex: 1 1 0; min-width: 0; display: flex; align-items: center; }
+.mqb-tk-logo { height: 34px; width: auto; max-width: 100%; object-fit: contain; object-position: left center; display: block; }
+
+.mqb-tk-badge {
+    /* nowrap + sin letter-spacing: html2canvas mide el texto más ancho y partía el chip en dos renglones */
+    display: inline-flex; align-items: center; gap: 6px;
+    flex-shrink: 0; white-space: nowrap;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; line-height: 1.2;
+    background: rgba(16, 185, 129, .14); color: var(--ok);
+}
+.mqb-tk-badge span { white-space: nowrap; }
+.mqb-tk-badge i { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: currentColor; display: block; }
+#comprobanteCaptura[data-estado="canje"] .mqb-tk-badge { background: var(--accent-tint); color: var(--accent-ink); }
+#comprobanteCaptura[data-estado="anulado"] .mqb-tk-badge { background: rgba(244, 63, 94, .14); color: var(--bad); }
+
+.mqb-tk-hero { padding: 6px 24px 24px; text-align: center; }
+.mqb-tk-pts-row { display: inline-flex; align-items: baseline; justify-content: center; gap: 6px; }
+/* !important: app.js le agrega text-emerald/rose a #compPuntos y el tema las fuerza; el estado manda acá */
+#comprobanteCaptura #compPuntos {
+    font-size: 46px; font-weight: 800; line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ok) !important;
+}
+#comprobanteCaptura[data-estado="canje"] #compPuntos { color: var(--accent-ink) !important; }
+#comprobanteCaptura[data-estado="anulado"] #compPuntos { color: var(--bad) !important; text-decoration: line-through; }
+.mqb-tk-pts-unit { font-size: 14px; font-weight: 800; color: var(--muted); letter-spacing: .06em; }
+#compOperacion { margin: 10px 0 0; font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+
+/* Separador troquelado con muescas laterales */
+.mqb-tk-cut { position: relative; height: 24px; display: flex; align-items: center; padding: 0 18px; }
+.mqb-tk-cut::before, .mqb-tk-cut::after {
+    content: ""; position: absolute; top: 50%; margin-top: -12px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--tk-notch);
+    border: 1px solid var(--line);
+}
+.mqb-tk-cut::before { left: -13px; }
+.mqb-tk-cut::after  { right: -13px; }
+.mqb-tk-dash { width: 100%; border-top: 1.5px dashed var(--line); }
+
+.mqb-tk-body { padding: 12px 22px 22px; display: flex; flex-direction: column; gap: 12px; }
+.mqb-tk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mqb-tk-box { background: var(--surface-2); border-radius: 16px; padding: 11px 13px; }
+.mqb-tk-lbl { margin: 0; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.mqb-tk-val { margin: 3px 0 0; font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.35; overflow-wrap: anywhere; }
+
+.mqb-tk-tx {
+    background: var(--surface-2); border: 1px dashed var(--line);
+    border-radius: 16px; padding: 11px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    cursor: pointer; transition: background .15s ease;
+}
+.mqb-tk-tx:hover { background: var(--subtle); }
+.mqb-tk-tx:active { transform: scale(.99); }
+#compTx { margin: 2px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: var(--accent-ink); }
+.mqb-tk-copy-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 999px;
+    background: var(--surface); color: var(--text-2);
+    font-size: 10.5px; font-weight: 600; flex-shrink: 0;
+}
+
+.mqb-tk-foot { text-align: center; padding-top: 4px; font-size: 10.5px; font-weight: 600; color: var(--text-3); }
+
+/* Acciones inferiores (fuera de la captura) */
+.mqb-comp-actions { display: flex; gap: 10px; width: 100%; }
+.mqb-comp-btn-volver {
+    flex: 1; padding: 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text-2);
+    font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: background .2s, transform .12s;
+}
+.mqb-comp-btn-volver:active { transform: scale(.97); }
+#btnCopiarComprobante {
+    flex: 2; padding: 14px; border-radius: 999px; border: 0;
+    background: var(--cta-bg); color: var(--cta-fg);
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .12s, opacity .2s;
+}
+#btnCopiarComprobante:active { transform: scale(.97); }
+#btnCopiarComprobante:disabled { opacity: .7; cursor: default; }
+#compMensaje {
+    text-align: center; font-size: 12px; font-weight: 700;
+    background: var(--surface); border: 1px solid var(--line);
+    color: var(--ok); border-radius: 14px; padding: 9px 12px;
+}
+#compMensaje.hidden { display: none; }
+@media (prefers-reduced-motion: reduce) { #comprobanteOverlay, #comprobantePanel { transition: none; } }
+</style>
 <div id="comprobanteOverlay" onclick="if(event.target === this) cerrarComprobante()">
-    <div id="comprobantePanel" class="flex flex-col gap-4">
-        <div id="comprobanteCaptura" class="p-8 rounded-[2rem] relative overflow-hidden" style="background: linear-gradient(145deg, #0f172a 0%, #020617 100%); border: 1px solid rgba(255,255,255,0.08);">
-            <div class="absolute -top-20 -right-20 w-56 h-56 bg-blue-600/10 rounded-full blur-[80px] pointer-events-none"></div>
-            
-            <div class="flex items-center justify-center mb-6">
-                <img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" crossorigin="anonymous" alt="Logo" class="h-12 sm:h-14 drop-shadow-[0_4px_15px_rgba(37,99,235,0.4)]">
+    <div id="comprobantePanel">
+        <div id="comprobanteCaptura" data-estado="suma">
+            <div class="mqb-tk-top">
+                <div class="mqb-tk-logo-wrap"><img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" crossorigin="anonymous" alt="Más que Burgers" class="mqb-tk-logo"></div>
+                <span class="mqb-tk-badge"><i></i><span id="compEstadoTxt">Puntos acreditados</span></span>
             </div>
-            
-            <h3 class="text-center text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6 border-b border-white/10 pb-4">Comprobante de Operación</h3>
-            
-            <div class="space-y-5 relative z-10">
-                <div>
-                    <p class="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1">Cliente</p>
-                    <p class="text-sm font-bold text-white tracking-wide" id="compNombre"></p>
+
+            <div class="mqb-tk-hero">
+                <div class="mqb-tk-pts-row">
+                    <span id="compPuntos"></span>
+                    <span class="mqb-tk-pts-unit">PTS</span>
                 </div>
-                <div>
-                    <p class="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1">Operación</p>
-                    <p class="text-base font-bold text-white tracking-wide leading-tight" id="compOperacion"></p>
-                </div>
-                <div class="flex justify-between items-center bg-white/[0.02] border border-white/5 rounded-2xl p-4">
-                    <div>
-                        <p class="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1">Fecha</p>
-                        <p class="text-xs font-bold text-slate-300" id="compFecha"></p>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1">Puntos</p>
-                        <p class="text-3xl font-black" id="compPuntos"></p>
-                    </div>
-                </div>
-                <div class="bg-blue-500/5 border border-blue-500/10 rounded-xl p-3 text-center">
-                    <p class="text-[8px] text-blue-400/60 uppercase font-black tracking-widest mb-0.5">ID de Transacción</p>
-                    <p class="text-xs font-mono font-bold text-blue-300 tracking-[0.1em]" id="compTx"></p>
-                </div>
+                <p id="compOperacion"></p>
             </div>
-            
-            <div class="mt-6 pt-4 border-t border-white/5 text-center">
-                <p class="text-[8px] text-slate-600 uppercase font-bold tracking-widest">Generado desde Más que Burgers App</p>
+
+            <div class="mqb-tk-cut" aria-hidden="true">
+                <div class="mqb-tk-dash"></div>
+            </div>
+
+            <div class="mqb-tk-body">
+                <div class="mqb-tk-grid">
+                    <div class="mqb-tk-box">
+                        <p class="mqb-tk-lbl">Titular</p>
+                        <p class="mqb-tk-val" id="compNombre"></p>
+                    </div>
+                    <div class="mqb-tk-box">
+                        <p class="mqb-tk-lbl">Fecha y hora</p>
+                        <p class="mqb-tk-val" id="compFecha"></p>
+                    </div>
+                </div>
+
+                <div class="mqb-tk-tx" id="compTxBox" role="button" tabindex="0" title="Tocar para copiar ID">
+                    <div class="min-w-0">
+                        <p class="mqb-tk-lbl">ID de transacción</p>
+                        <p id="compTx"></p>
+                    </div>
+                    <!-- data-html2canvas-ignore: el "Copiar" no sale en la imagen que se comparte -->
+                    <span class="mqb-tk-copy-pill" data-html2canvas-ignore="true">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span id="compTxCopyLbl">Copiar</span>
+                    </span>
+                </div>
+
+                <p class="mqb-tk-foot">Más que Burgers · Sumá puntos en cada pedido</p>
             </div>
         </div>
 
-        <div class="flex flex-col gap-3 w-full">
-            <div id="compMensaje" class="hidden text-center text-xs font-bold bg-slate-900 border border-slate-800 rounded-xl py-2 transition-all"></div>
-            <div class="flex gap-3">
-                <button onclick="cerrarComprobante()" class="flex-1 py-3.5 rounded-2xl font-bold text-[10px] uppercase tracking-widest text-slate-400 bg-white/5 hover:bg-white/10 border border-white/10 transition-all active:scale-95">
-                    Volver
-                </button>
-                <button id="btnCopiarComprobante" onclick="copiarComprobante()" class="flex-[2] py-3.5 rounded-2xl font-bold text-[10px] uppercase tracking-widest text-white bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-900/30 transition-all flex items-center justify-center gap-2 active:scale-95">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
-                    </svg>
-                    <span id="btnCopiarComprobanteText">Compartir</span>
-                </button>
-            </div>
+        <div id="compMensaje" class="hidden"></div>
+        <div class="mqb-comp-actions">
+            <button type="button" onclick="cerrarComprobante()" class="mqb-comp-btn-volver">Volver</button>
+            <button type="button" id="btnCopiarComprobante" onclick="copiarComprobante()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span id="btnCopiarComprobanteText">Descargar imagen</span>
+            </button>
         </div>
     </div>
 </div>
+<script>
+(function () {
+    var cap = document.getElementById('comprobanteCaptura');
+    var ptsEl = document.getElementById('compPuntos');
+    var opEl  = document.getElementById('compOperacion');
+    var stEl  = document.getElementById('compEstadoTxt');
+    var txBox = document.getElementById('compTxBox');
+    var txLbl = document.getElementById('compTxCopyLbl');
+    if (!cap || !ptsEl || !opEl) return;
+
+    // Estado (suma / canje / anulado) a partir de lo que escribe abrirComprobante();
+    // la detección de "anulado" es la misma que usa la pantalla de Actividad.
+    function syncEstado() {
+        var ptsTxt = (ptsEl.textContent || '').trim();
+        var opTxt  = (opEl.textContent || '').trim();
+        var anulado = /\banul/i.test(opTxt);
+        var esCanje = !anulado && ptsTxt.charAt(0) === '-';
+        cap.setAttribute('data-estado', anulado ? 'anulado' : esCanje ? 'canje' : 'suma');
+        if (stEl) stEl.textContent = anulado ? 'Operación anulada' : esCanje ? 'Canje aprobado' : 'Puntos acreditados';
+    }
+
+    var obs = new MutationObserver(syncEstado);
+    obs.observe(ptsEl, { childList: true, characterData: true, subtree: true });
+    obs.observe(opEl,  { childList: true, characterData: true, subtree: true });
+    syncEstado();
+
+    function copiarId() {
+        var code = (document.getElementById('compTx').textContent || '').trim();
+        if (!code) return;
+        var ta = document.createElement('textarea');
+        ta.value = code;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        if (txLbl) {
+            txLbl.textContent = '¡Copiado!';
+            setTimeout(function () { txLbl.textContent = 'Copiar'; }, 1800);
+        }
+    }
+    // Descargar el comprobante como imagen PNG (reemplaza al "compartir" de app.js)
+    window.copiarComprobante = async function () {
+        var btn = document.getElementById('btnCopiarComprobante');
+        var span = document.getElementById('btnCopiarComprobanteText');
+        var msg = document.getElementById('compMensaje');
+        var original = 'Descargar imagen';
+        function aviso(ok, txt) {
+            msg.innerHTML = '<span style="color:var(--' + (ok ? 'ok' : 'bad') + ')">' + txt + '</span>';
+            msg.classList.remove('hidden');
+        }
+        function reponer(ms) {
+            setTimeout(function () {
+                span.innerText = original;
+                btn.disabled = false;
+                setTimeout(function () { msg.classList.add('hidden'); }, 2000);
+            }, ms);
+        }
+        span.innerText = 'Generando...';
+        btn.disabled = true;
+        msg.classList.add('hidden');
+        try {
+            await cargarHtml2Canvas();
+            var canvas = await html2canvas(cap, {
+                backgroundColor: getComputedStyle(cap).backgroundColor,
+                scale: 3,
+                useCORS: true
+            });
+            var blob = await new Promise(function (ok) { canvas.toBlob(ok, 'image/png'); });
+            if (!blob) throw new Error('Sin imagen');
+            var id = (document.getElementById('compTx').textContent || '').trim().replace(/[^\w-]+/g, '');
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'comprobante-' + (id || 'mqb') + '.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+            aviso(true, '¡Imagen descargada!');
+            span.innerText = '¡Listo!';
+            reponer(2000);
+        } catch (err) {
+            console.error('Error al descargar el comprobante:', err);
+            aviso(false, 'No se pudo generar la imagen.');
+            span.innerText = original;
+            btn.disabled = false;
+            setTimeout(function () { msg.classList.add('hidden'); }, 3000);
+        }
+    };
+
+    if (txBox) {
+        txBox.addEventListener('click', copiarId);
+        txBox.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copiarId(); }
+        });
+    }
+})();
+</script>
 
 <div id="tycOverlay">
     <div id="tycPanel">
@@ -3086,6 +3474,9 @@ function obtenerSaludo() {
     }
     var ICO_SUMA  = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/></svg>';
     var ICO_RESTA = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>';
+    var ICO_ANULADO = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    // Detecta anulaciones por la descripción ("Anulación…", "Compra anulada", "Anulado…")
+    function actEsAnulado(h) { return /\banul/i.test(String(h.descripcion || '')); }
     var ICO_OK    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.4-4-4 1.4-1.4 2.6 2.6 5-5 1.4 1.4-6.4 6.4z"/></svg>';
 
     window.pintarActividad = function () {
@@ -3098,11 +3489,14 @@ function obtenerSaludo() {
         var items = [];
         logs.forEach(function (h, index) {
             var suma = h.puntos > 0;
+            var anulado = actEsAnulado(h);
+            // Las anulaciones no son canjes ni puntos sumados: solo aparecen en "Todos"
+            if (actFiltro !== 'todos' && anulado) return;
             if (actFiltro === 'suma' && !suma) return;
             if (actFiltro === 'resta' && suma) return;
-            var sub = suma ? 'Puntos acreditados' : 'Canje de premio';
+            var sub = anulado ? 'Operación anulada' : (suma ? 'Puntos acreditados' : 'Canje de premio');
             if (q && (String(h.descripcion || '') + ' ' + sub + ' ' + String(h.fecha || '') + ' ' + h.puntos).toLowerCase().indexOf(q) === -1) return;
-            items.push({ h: h, index: index, suma: suma, sub: sub, d: actParseFecha(h.fecha) });
+            items.push({ h: h, index: index, suma: suma, anulado: anulado, sub: sub, d: actParseFecha(h.fecha) });
         });
 
         if (!items.length) {
@@ -3130,10 +3524,10 @@ function obtenerSaludo() {
                     var monto = (it.suma ? '+' : '- ') + Math.abs(it.h.puntos).toLocaleString('es-AR') + ' pts';
                     return '<div class="act-row" onclick="abrirComprobante(' + it.index + ')">' +
                         '<span class="act-hora">' + (hora || '') + '</span>' +
-                        '<span class="act-ico">' + (it.suma ? ICO_SUMA : ICO_RESTA) + '</span>' +
+                        '<span class="act-ico' + (it.anulado ? ' anulado' : '') + '">' + (it.anulado ? ICO_ANULADO : (it.suma ? ICO_SUMA : ICO_RESTA)) + '</span>' +
                         '<div class="act-txt"><b>' + actEsc(it.h.descripcion) + '</b>' +
                             '<small>' + it.sub + (hora ? '<span class="act-inline"> · ' + hora + '</span>' : '') + '</small></div>' +
-                        '<span class="act-estado">' + ICO_OK + 'Aprobado</span>' +
+                        '<span class="act-estado' + (it.anulado ? ' anulado' : '') + '">' + (it.anulado ? ICO_ANULADO + 'Anulado' : ICO_OK + 'Aprobado') + '</span>' +
                         '<span class="act-monto' + (it.suma ? ' pos' : '') + '">' + monto + '</span>' +
                     '</div>';
                 }).join('') +
@@ -3469,42 +3863,6 @@ function obtenerSaludo() {
         });
     }
 
-    // ── Banner de instalación nativa (Chrome Android) ──────────
-    let deferredPrompt = null;
-    const banner = document.getElementById('installBanner');
-
-    window.addEventListener('beforeinstallprompt', e => {
-        e.preventDefault();
-        deferredPrompt = e;
-        if (!window.matchMedia('(display-mode: standalone)').matches) {
-            setTimeout(() => banner.classList.remove('hidden'), 2500);
-        }
-    });
-
-    window.addEventListener('appinstalled', () => {
-        banner.classList.add('hidden');
-        deferredPrompt = null;
-        // Ocultar también el banner inline y el botón del footer
-        const inlineBanner = document.getElementById('installInlineBanner');
-        if (inlineBanner) inlineBanner.style.display = 'none';
-        const footerBtn = document.getElementById('btnComoInstalar');
-        if (footerBtn) footerBtn.classList.add('pwa-installed');
-    });
-
-    async function triggerInstall() {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') banner.classList.add('hidden');
-        deferredPrompt = null;
-    }
-
-    function dismissInstall(e) {
-        e.stopPropagation();
-        banner.classList.add('hidden');
-        sessionStorage.setItem('installDismissed', '1');
-    }
-
     // ── Toast de recomendación de navegador ──────────────────
     (function() {
         // No mostrar si ya está instalada como PWA
@@ -3543,10 +3901,8 @@ function obtenerSaludo() {
         </svg>`;
 
         if (isIOS && isSafari) {
-            // iOS + Safari: instrucción de cómo agregar
-            title = 'Instalá la app';
-            sub = 'Tocá Compartir  →  "Agregar a inicio"';
-            iconHTML = svgSafari;
+            // iOS + Safari: lo cubre el aviso de instalación (mqbInstallBanner)
+            return;
         } else if (isIOS && !isSafari) {
             // iOS + otro navegador: recomendar Safari
             title = 'Usá Safari para instalar';
@@ -4258,6 +4614,408 @@ function obtenerSaludo() {
 
     document.getElementById('fotoInput').addEventListener('change', function (e) { onFotoElegida(e.target.files[0]); });
 })();
+</script>
+<!-- VISOR DE FOTOS (Canjes y Sumar puntos) · Spotlight VIP -->
+<style>
+    #premiosContainer .premio-item img, #ganaPuntosContainer .gana-item img { cursor: zoom-in; }
+    /* Toda la tarjeta abre la foto: manito en la tarjeta, lupa solo sobre la imagen */
+    #premiosContainer .premio-item:has(img), #ganaPuntosContainer .gana-item:has(img) { cursor: pointer; }
+    #premiosContainer .premio-item:has(img) button:disabled { pointer-events: none; }
+
+    #fotoVisor {
+        position: fixed; inset: 0; z-index: 100002;
+        display: flex; overflow-y: auto; padding: 18px;
+        background: var(--scrim);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        opacity: 0; visibility: hidden;
+        transition: opacity .25s ease, visibility .25s ease;
+    }
+    #fotoVisor.open { opacity: 1; visibility: visible; }
+
+    .fv3-wrap {
+        margin: auto; width: 100%; max-width: 420px;
+        display: flex; flex-direction: column; align-items: center; gap: 14px;
+        transform: translateY(26px) scale(.92);
+        transition: transform .45s cubic-bezier(.34, 1.45, .5, 1);
+    }
+    #fotoVisor.open .fv3-wrap { transform: none; }
+
+    .fv3-card {
+        position: relative; width: 100%;
+        background: var(--surface); color: var(--text);
+        border-radius: 34px; padding: 12px 12px 20px;
+        border: 1px solid var(--line);
+        box-shadow: 0 32px 85px rgba(0, 0, 0, .55), 0 0 70px -24px var(--accent);
+    }
+    :root[data-theme="light"] .fv3-card { box-shadow: 0 28px 70px -20px rgba(0, 0, 0, .35), 0 0 60px -28px var(--accent); }
+
+    .fv3-stage {
+        position: relative; height: min(44vh, 340px);
+        border-radius: 24px; overflow: hidden; background: var(--surface-2);
+        touch-action: pan-y;
+    }
+    .fv3-foto { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fv3-foto.entra { animation: fv3Entra .4s cubic-bezier(.22, 1, .36, 1); }
+    @keyframes fv3Entra { from { transform: scale(1.06); } to { transform: none; } }
+
+    /* Sticker inclinado estilo promo */
+    .fv3-sticker {
+        position: absolute; bottom: 14px; right: 14px; z-index: 3;
+        padding: 8px 15px; border-radius: 16px;
+        background: var(--accent); color: #111;
+        font-weight: 900; font-size: 16px; line-height: 1;
+        transform: rotate(-3deg);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, .4);
+        font-variant-numeric: tabular-nums;
+    }
+    .fv3-sticker.es-suma { background: #10b981; color: #042116; }
+    .fv3-sticker small { font-size: 10px; font-weight: 800; text-transform: uppercase; margin-left: 2px; }
+
+    .fv3-tag {
+        position: absolute; top: 12px; left: 12px; z-index: 3;
+        max-width: calc(100% - 24px);
+        padding: 5px 12px; border-radius: 999px;
+        background: rgba(10, 10, 14, .62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        color: #fff; font-size: 10.5px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .08em;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fv3-tag:empty { display: none; }
+
+    .fv3-body { padding: 16px 10px 0; }
+    .fv3-title {
+        margin: 0; font-size: 21px; font-weight: 800; line-height: 1.22;
+        letter-spacing: -.015em; color: var(--text); overflow-wrap: anywhere;
+    }
+
+    /* Progreso: brillo shimmer cuando ya alcanza */
+    .fv3-bar-wrap { margin-top: 14px; }
+    .fv3-bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .fv3-bar i {
+        display: block; height: 100%; width: 0; border-radius: 999px;
+        background: linear-gradient(90deg, #ffd25a, #ffb020);
+        transition: width .6s cubic-bezier(.22, 1, .36, 1);
+        position: relative; overflow: hidden;
+    }
+    .fv3-bar i.listo { background: linear-gradient(90deg, #34d399, #10b981); }
+    .fv3-bar i.listo::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent);
+        animation: fv3Shimmer 1.8s infinite;
+    }
+    @keyframes fv3Shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+    .fv3-nota { margin: 9px 0 0; font-size: 12.5px; color: var(--text-2); line-height: 1.45; }
+
+    .fv3-cta {
+        width: 100%; margin-top: 16px; padding: 15px; border: 0; border-radius: 999px;
+        background: var(--cta-bg); color: var(--cta-fg);
+        font: inherit; font-size: 14px; font-weight: 700;
+        cursor: pointer; transition: transform .15s ease;
+    }
+    .fv3-cta:active { transform: scale(.97); }
+    /* Sumar puntos: dos formas de pedir (botones tipo píldora, igual que el CTA de canje) */
+    .fv3-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .fv3-opt {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 15px 10px; border-radius: 999px; text-decoration: none;
+        background: transparent; color: var(--text); border: 1.5px solid var(--text-3);
+        font: inherit; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap;
+        cursor: pointer; transition: transform .15s ease, background .2s;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .fv3-opt svg { flex-shrink: 0; }
+    .fv3-opt:hover { background: var(--surface-2); }
+    .fv3-opt:active { transform: scale(.97); }
+    .fv3-opt-main { background: var(--cta-bg); color: var(--cta-fg); border-color: transparent; }
+    .fv3-opt-main:hover { background: var(--cta-bg); opacity: .9; }
+
+    /* Barra inferior cómoda para el pulgar */
+    .fv3-dock {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--surface); border: 1px solid var(--line);
+        padding: 6px; border-radius: 999px;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, .4);
+    }
+    :root[data-theme="light"] .fv3-dock { box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .3); }
+    .fv3-dock-btn {
+        width: 44px; height: 44px; border-radius: 50%; border: 0;
+        background: var(--surface-2); color: var(--text);
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; transition: background .2s, color .2s, transform .15s;
+    }
+    .fv3-dock-btn:hover { background: var(--accent); color: #111; }
+    .fv3-dock-btn:active { transform: scale(.92); }
+    .fv3-dock-count { padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .fv3-dock-close {
+        width: 44px; height: 44px; border-radius: 50%; border: 0;
+        background: var(--accent); color: #111;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; transition: transform .25s;
+    }
+    .fv3-dock-close:hover { transform: rotate(90deg); }
+    #fotoVisor [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { #fotoVisor *, #fotoVisor { transition: none !important; animation: none !important; } }
+</style>
+<div id="fotoVisor" role="dialog" aria-modal="true" aria-labelledby="fv3Title">
+    <div class="fv3-wrap">
+        <div class="fv3-card">
+            <div class="fv3-stage">
+                <img class="fv3-foto" alt="">
+                <span class="fv3-tag"></span>
+                <div class="fv3-sticker"><span class="fv3-pts"></span><small>pts</small></div>
+            </div>
+            <div class="fv3-body">
+                <h3 class="fv3-title" id="fv3Title"></h3>
+                <div class="fv3-bar-wrap"><div class="fv3-bar"><i></i></div></div>
+                <p class="fv3-nota"></p>
+                <button type="button" class="fv3-cta"></button>
+                <div class="fv3-opts" hidden>
+                    <a class="fv3-opt fv3-opt-main" href="https://saas.ecomenuapp.com/tienda/masqueburgers" target="_blank" rel="noopener">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        Pedir online
+                    </a>
+                    <a class="fv3-opt" href="https://mqbmenu.vercel.app/" target="_blank" rel="noopener">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
+                        Pedir en mesa
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="fv3-dock">
+            <button type="button" class="fv3-dock-btn fv3-prev" aria-label="Anterior">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span class="fv3-dock-count"></span>
+            <button type="button" class="fv3-dock-btn fv3-next" aria-label="Siguiente">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button type="button" class="fv3-dock-close" aria-label="Cerrar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
+<script>
+    (function (visor) {
+        const $ = s => visor.querySelector(s);
+        const TARJETA = '#premiosContainer .premio-item, #ganaPuntosContainer .gana-item';
+        let lista = [], actual = 0, scrollPrevio = '', inicioX = null;
+
+        function pintar() {
+            const img = lista[actual];
+            const item = img.closest('.premio-item, .gana-item');
+            const canje = item.classList.contains('premio-item');
+            const cat = item.querySelector('p[class*="uppercase"]');
+            const ptsEl = item.querySelector(canje ? 'span.text-blue-400' : 'span.tabular-nums');
+            const pts = parseInt((ptsEl ? ptsEl.textContent : '').replace(/\D/g, ''), 10) || 0;
+            const saldo = (typeof usuarioActual !== 'undefined' && usuarioActual && usuarioActual.puntos) || 0;
+            const alcanza = saldo >= pts;
+            const pct = pts ? Math.min((saldo / pts) * 100, 100) : 100;
+
+            const foto = $('.fv3-foto');
+            foto.alt = img.alt;
+            foto.classList.remove('entra');
+            foto.src = img.src;
+            // Anima recién cuando la foto está lista (sin fade: evita ver el fondo oscuro)
+            const animar = () => { void foto.offsetWidth; foto.classList.add('entra'); };
+            (foto.decode ? foto.decode() : Promise.resolve()).then(animar, animar);
+
+            $('.fv3-tag').textContent = (cat && cat.textContent.trim()) || (canje ? 'Premio' : 'Producto');
+            $('.fv3-sticker').classList.toggle('es-suma', !canje);
+            $('.fv3-pts').textContent = (canje ? '' : '+') + pts.toLocaleString('es-AR');
+
+            $('.fv3-title').textContent = img.alt;
+            $('.fv3-dock-count').textContent = `${actual + 1} / ${lista.length}`;
+
+            $('.fv3-bar-wrap').hidden = !canje;
+            const fill = $('.fv3-bar i');
+            fill.classList.toggle('listo', alcanza);
+            fill.style.width = pct + '%';
+
+            const cta = $('.fv3-cta');
+            const opts = $('.fv3-opts');
+
+            if (canje) {
+                const botonActivo = item.querySelector('button.btn-canjear-item:not([disabled])');
+                $('.fv3-nota').textContent = alcanza
+                    ? '¡Te alcanzan los puntos! Podés canjearlo ahora mismo.'
+                    : `Tenés ${saldo.toLocaleString('es-AR')} pts · Te faltan ${(pts - saldo).toLocaleString('es-AR')} pts.`;
+                cta.hidden = !botonActivo;
+                cta.textContent = 'Canjear ahora';
+                opts.hidden = true;
+            } else {
+                $('.fv3-nota').textContent = `Pedilo y acreditá +${pts.toLocaleString('es-AR')} pts en tu tarjeta. En el local, mirá el menú y pedíselo al mozo.`;
+                cta.hidden = true;
+                opts.hidden = false;
+            }
+        }
+
+        function mover(paso) {
+            if (lista.length < 2) return;
+            actual = (actual + paso + lista.length) % lista.length;
+            pintar();
+        }
+
+        function cerrar() {
+            if (!visor.classList.contains('open')) return;
+            visor.classList.remove('open');
+            document.body.style.overflow = scrollPrevio;
+        }
+
+        // Un solo listener: sirve aunque las listas se vuelvan a dibujar
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return; // el botón Canjear sigue igual
+            const tarjeta = e.target.closest(TARJETA);
+            const img = tarjeta && tarjeta.querySelector('img');
+            if (!img) return; // producto sin foto
+            const contenedor = img.closest('#premiosContainer, #ganaPuntosContainer');
+            lista = Array.from(contenedor.querySelectorAll('.premio-item img, .gana-item img'))
+                .filter(i => i.closest('.premio-item, .gana-item').style.display !== 'none');
+            actual = lista.indexOf(img);
+            $('.fv3-prev').hidden = $('.fv3-next').hidden = $('.fv3-dock-count').hidden = lista.length < 2;
+            pintar();
+            scrollPrevio = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            visor.classList.add('open');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!visor.classList.contains('open')) return;
+            if (e.key === 'Escape') cerrar();
+            if (e.key === 'ArrowLeft') mover(-1);
+            if (e.key === 'ArrowRight') mover(1);
+        });
+
+        $('.fv3-prev').addEventListener('click', () => mover(-1));
+        $('.fv3-next').addEventListener('click', () => mover(1));
+        $('.fv3-dock-close').addEventListener('click', cerrar);
+        visor.addEventListener('click', (e) => {
+            if (e.target === visor || e.target.classList.contains('fv3-wrap')) cerrar();
+        });
+
+        $('.fv3-cta').addEventListener('click', () => {
+            const item = lista[actual].closest('.premio-item, .gana-item');
+            const boton = item.querySelector('button.btn-canjear-item');
+            if (!boton || boton.disabled) return;
+            cerrar();
+            boton.click(); // abre el mismo modal de canje de la tarjeta
+        });
+
+        // Deslizar con el dedo para pasar de foto
+        $('.fv3-stage').addEventListener('touchstart', (e) => { inicioX = e.touches[0].clientX; }, { passive: true });
+        $('.fv3-stage').addEventListener('touchend', (e) => {
+            if (inicioX === null) return;
+            const dx = e.changedTouches[0].clientX - inicioX;
+            inicioX = null;
+            if (Math.abs(dx) > 45) mover(dx < 0 ? 1 : -1);
+        });
+    })(document.getElementById('fotoVisor'));
+</script>
+<!-- FILTROS POR CATEGORÍA (Canjes y Sumar puntos) -->
+<style>
+    .mqb-filtros { margin: 0 0 12px; padding: 2px 0; }
+</style>
+<script>
+    (function () {
+        // Los chips salen solos de la "categoría" que cargues en cada producto/premio.
+        var CFG = {
+            premios: { cont: 'premiosContainer',   item: '.premio-item', bar: 'premiosFiltros', fn: 'renderPremios' },
+            gana:    { cont: 'ganaPuntosContainer', item: '.gana-item',   bar: 'ganaFiltros',    fn: 'renderGanaPuntos' }
+        };
+        var SIN_CAT = '__otros';
+        var elegido = { premios: '', gana: '' }; // '' = Todos
+
+        function categoriaDe(item) {
+            var p = item.querySelector('p[class*="uppercase"]');
+            return (p ? p.textContent : '').trim();
+        }
+
+        function aplicar(clave) {
+            var c = CFG[clave];
+            var cont = document.getElementById(c.cont);
+            if (!cont) return;
+            var items = Array.prototype.slice.call(cont.querySelectorAll(c.item));
+            var bar = document.getElementById(c.bar);
+
+            // Categorías presentes (sin distinguir mayúsculas), en el orden en que aparecen
+            var cats = [], vistas = {};
+            items.forEach(function (it) {
+                var nombre = categoriaDe(it);
+                var k = nombre ? nombre.toLowerCase() : SIN_CAT;
+                it.setAttribute('data-cat', k);
+                if (!vistas[k]) { vistas[k] = true; cats.push({ k: k, nombre: nombre || 'Otros' }); }
+            });
+            // Orden: Burgers primero, el resto como vienen, "Otros" (sin categoría) al final
+            function peso(cat) { return cat.k === SIN_CAT ? 2 : (/burger|hamburgues/.test(cat.k) ? 0 : 1); }
+            cats = cats.map(function (c, i) { return { c: c, i: i }; })
+                .sort(function (a, b) { return (peso(a.c) - peso(b.c)) || (a.i - b.i); })
+                .map(function (o) { return o.c; });
+
+            // Con una sola categoría no hace falta filtrar
+            if (cats.length < 2) {
+                if (bar) bar.remove();
+                elegido[clave] = '';
+                items.forEach(function (it) { it.style.display = ''; });
+                return;
+            }
+            if (!vistas[elegido[clave]]) elegido[clave] = '';
+
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = c.bar;
+                bar.className = 'act-chips mqb-filtros';
+                bar.setAttribute('role', 'group');
+                bar.setAttribute('aria-label', 'Filtrar por categoría');
+                bar.addEventListener('click', function (e) {
+                    var b = e.target.closest('.act-chip');
+                    if (!b) return;
+                    elegido[clave] = b.getAttribute('data-k') || '';
+                    aplicar(clave);
+                    b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+                });
+                cont.parentNode.insertBefore(bar, cont);
+            }
+
+            // Reconstruir chips conservando la posición del scroll horizontal
+            var scroll = bar.scrollLeft;
+            bar.textContent = '';
+            [{ k: '', nombre: 'Todos' }].concat(cats).forEach(function (cat) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'act-chip' + (cat.k === elegido[clave] ? ' active' : '');
+                b.setAttribute('data-k', cat.k);
+                b.setAttribute('aria-pressed', cat.k === elegido[clave] ? 'true' : 'false');
+                b.textContent = cat.nombre;
+                bar.appendChild(b);
+            });
+            bar.scrollLeft = scroll;
+
+            items.forEach(function (it) {
+                var ok = !elegido[clave] || it.getAttribute('data-cat') === elegido[clave];
+                it.style.display = ok ? '' : 'none';
+            });
+        }
+
+        // Cada vez que la app redibuja una lista (login, puntos nuevos, etc.), reaplicar el filtro
+        Object.keys(CFG).forEach(function (clave) {
+            var nombre = CFG[clave].fn, orig = window[nombre];
+            if (typeof orig !== 'function') return;
+            window[nombre] = function () {
+                var r = orig.apply(this, arguments);
+                aplicar(clave);
+                return r;
+            };
+        });
+        Object.keys(CFG).forEach(aplicar);
+    })();
+</script>
+<script>
+    // Ancho real de la barra de scroll en este navegador (lo usa el bloqueo de scroll de los modales)
+    (function () {
+        var w = window.innerWidth - document.documentElement.clientWidth;
+        if (w > 0) document.documentElement.style.setProperty('--sbw', w + 'px');
+    })();
 </script>
 </body>
 </html>
