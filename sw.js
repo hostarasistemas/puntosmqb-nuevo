@@ -1,5 +1,5 @@
 // sw.js — Service Worker para Más que Burgers Puntos
-const CACHE_NAME = 'mqb-puntos-v2.3.3.4';
+const CACHE_NAME = 'mqb-puntos-v2.3';
 
 const BASE = self.location.href.replace('/sw.js', '');
 
@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
   `${BASE}/db.js`,
   `${BASE}/splash.js`,
   `${BASE}/manifest.json`
+  `${BASE}/tailwind.css`
 ];
 
 self.addEventListener('install', event => {
