@@ -14,10 +14,10 @@
     <meta name="apple-mobile-web-app-title" content="MQB Puntos">
     <meta name="theme-color" content="#050508">
     <link rel="apple-touch-icon" href="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BJ4DH9JQRS"></script>
@@ -999,9 +999,10 @@
             padding: 11px 16px;
             transform: translateY(-100%);
             transition: transform 0.38s cubic-bezier(.22,1,.36,1);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            box-shadow: none;
+            pointer-events: none;
         }
-        #offlineBanner.show { transform: translateY(0); }
+        #offlineBanner.show { transform: translateY(0); box-shadow: 0 8px 32px rgba(0,0,0,0.4); pointer-events: auto; }
         .offline-icon {
             width: 30px; height: 30px; flex-shrink: 0;
             border-radius: 9px;
@@ -1073,8 +1074,7 @@
             position: fixed; left: 50%; transform: translateX(-50%);
             bottom: calc(14px + env(safe-area-inset-bottom, 0px));
             z-index: 900; align-items: center; gap: 6px; padding: 7px;
-            background: rgba(18,18,22,.92);
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            background: rgba(18,18,22,.97);
             border: 1px solid rgba(255,255,255,.07); border-radius: 999px;
             box-shadow: 0 12px 34px rgba(0,0,0,.55);
         }
@@ -1220,8 +1220,10 @@
         :root[data-theme="light"] #loginBtn .btn-spinner { border-color: rgba(255,255,255,.25); border-top-color: #fff; }
         :root[data-theme="light"] #tarjetaInput { box-shadow: 0 1px 2px rgba(0,0,0,.06); }
 
-        :root[data-theme="light"] #appSection > nav.sticky { background: rgba(255,255,255,.85) !important; border-color: rgba(0,0,0,.06) !important; }
+        :root[data-theme="light"] #appSection > nav.sticky { background: var(--bg) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border-color: rgba(0,0,0,.06) !important; }
+        #appSection > nav.sticky { background: var(--bg) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; }
         :root[data-theme="light"] #appSection .text-white { color: var(--text) !important; }
+        :root[data-theme="light"] #appSection .text-white\/60 { color: var(--text-2) !important; }
         :root[data-theme="light"] #appSection .text-slate-200,
         :root[data-theme="light"] #appSection .text-slate-300 { color: #33333b !important; }
         :root[data-theme="light"] #appSection .text-slate-400,
@@ -1396,6 +1398,164 @@
         .d-tab { font-family: inherit; font-size: 12px; font-weight: 600; padding: 8px 18px; border-radius: 999px; border: 0; background: none; color: var(--muted); cursor: pointer; transition: background .2s, color .2s; }
         .d-tab:hover { color: var(--text); }
         .d-tab.active { background: var(--cta-bg); color: var(--cta-fg); }
+        :root[data-theme="light"] .d-tabs { background: #dadae1; }
+        :root[data-theme="light"] .d-tab:not(.active):hover { color: #0b0b0e; }
+
+        /* ══════════ TRANSICIONES SUAVES ══════════ */
+        :root { --ease-out: cubic-bezier(.22,1,.36,1); }
+
+        /* Pestañas y botones: cambio de estado y feedback al tocar */
+        .d-tab { transition: background .28s var(--ease-out), color .22s ease, transform .15s var(--ease-out); }
+        .d-tab:active { transform: scale(.95); }
+        .m-nav-item { transition: background .28s var(--ease-out), color .22s ease, padding .3s var(--ease-out), transform .15s var(--ease-out); }
+        .m-icon-btn, .back-btn, .act-chip, .menu-row, .m-avatar { transition: background .2s ease, color .2s ease, transform .15s var(--ease-out), opacity .2s ease; }
+        .m-icon-btn:active, .back-btn:active, .act-chip:active, .m-quick-item:active .m-quick-ico { transform: scale(.94); }
+        .menu-row:active { background: var(--subtle); }
+
+        /* Cambio de sección: sin View Transitions, un fundido corto y suave */
+        .vista.activa { animation: vistaIn .28s var(--ease-out) both; }
+        @keyframes vistaIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+        /* Cambio de sección con View Transitions (Chrome, Edge, Safari): cruce suave entre pantallas */
+        @supports (view-transition-name: none) {
+            .vista.activa { animation: none; }
+            #appSection > nav.sticky { view-transition-name: vt-nav; }
+            .m-header { view-transition-name: vt-mheader; }
+            .m-nav { view-transition-name: vt-mnav; }
+            ::view-transition { background: var(--bg); }
+            ::view-transition-group(root) { animation-duration: .3s; }
+            ::view-transition-old(root) { animation: vtOut .14s ease both; mix-blend-mode: normal; }
+            ::view-transition-new(root) { animation: vtIn .3s var(--ease-out) .05s both; mix-blend-mode: normal; }
+            ::view-transition-group(vt-nav), ::view-transition-group(vt-mheader), ::view-transition-group(vt-mnav) { animation-duration: 0s; }
+            @keyframes vtOut { to { opacity: 0; } }
+            @keyframes vtIn  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        }
+
+        /* Cambio de tema claro/oscuro: cruce de pantalla completo (una sola capa, sin recalcular cada elemento) */
+        html.vt-theme *, html.vt-theme *::before, html.vt-theme *::after { transition: none !important; }
+        html.vt-theme::view-transition-group(*) { animation-duration: .28s; }
+        html.vt-theme::view-transition-old(*) { animation: none; mix-blend-mode: normal; }
+        html.vt-theme::view-transition-new(*) { animation: vtFade .28s ease both; mix-blend-mode: normal; }
+        @keyframes vtFade { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            .vista.activa { animation: none; }
+            ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+            .d-tab, .m-nav-item, .m-icon-btn, .back-btn, .act-chip { transition: none; }
+        }
+
+        /* ══════════ DISEÑO DEL ANUNCIO (adaptado al estilo de la app) ══════════ */
+        #adSugerencias .ad-banner {
+            background: var(--surface); border: 0; border-radius: 26px; padding: 12px;
+            gap: 14px; min-height: 0; align-items: center;
+            backdrop-filter: none; -webkit-backdrop-filter: none;
+            transition: transform .3s var(--ease-out), box-shadow .3s ease;
+        }
+        :root[data-theme="light"] #adSugerencias .ad-banner { background: var(--surface); border: 0; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 26px -16px rgba(0,0,0,.22); }
+        #adSugerencias .ad-banner:hover { background: var(--surface); transform: translateY(-2px); }
+        #adSugerencias .ad-banner::before { display: none; }
+        #adSugerencias .ad-banner::after {
+            top: -60px; right: -50px; width: 200px; height: 200px;
+            background: radial-gradient(circle, var(--accent-tint) 0%, transparent 68%);
+        }
+        #adSugerencias .ad-banner-img-wrap {
+            width: 96px; height: 96px; min-height: 96px; align-self: center;
+            border-radius: 20px; background: var(--surface-2);
+        }
+        @media (min-width: 640px) { #adSugerencias .ad-banner-img-wrap { width: 116px; height: 116px; min-height: 116px; } }
+        #adSugerencias .ad-banner-divider { display: none; }
+        #adSugerencias .ad-banner-content { padding: 2px 8px 2px 0; gap: 7px; }
+        #adSugerencias .ad-banner-tag { background: var(--accent-tint); border: 0; padding: 3px 10px 3px 8px; }
+        #adSugerencias .ad-banner-tag-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+        #adSugerencias .ad-banner-tag-text { font-size: 10px; font-weight: 600; letter-spacing: .06em; color: var(--accent-ink); }
+        #adSugerencias .ad-banner-title {
+            font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; color: var(--text) !important;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        #adSugerencias .ad-banner-sub {
+            font-size: 12px; line-height: 1.45; color: var(--muted) !important;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        #adSugerencias .ad-banner-sub:empty { display: none; }
+        /* Color personalizable del anuncio (--ad-accent lo define el admin; si no, usa el acento de la app) */
+        #adSugerencias .ad-banner { --ad-c: var(--ad-accent, var(--accent)); }
+        #adSugerencias .ad-banner-tag { background: color-mix(in srgb, var(--ad-c) 16%, transparent); }
+        #adSugerencias .ad-banner-tag-dot { background: var(--ad-c); box-shadow: 0 0 8px var(--ad-c); }
+        #adSugerencias .ad-banner-tag-text { color: var(--ad-accent, var(--accent-ink)); }
+        #adSugerencias .ad-banner::after { background: radial-gradient(circle, color-mix(in srgb, var(--ad-c) 18%, transparent) 0%, transparent 68%); }
+        /* Botones del anuncio: fila propia a todo el ancho de la tarjeta (celular: lado a lado, nunca apilados) */
+        #adSugerencias .ad-banner { flex-wrap: wrap; row-gap: 12px; }
+        .ad-banner-btns { display: flex; flex-wrap: nowrap; gap: 8px; flex: 1 1 100%; width: 100%; position: relative; z-index: 2; }
+        .ad-btn {
+            flex: 1 1 0; min-width: 0; min-height: 44px; /* 44px = tamaño cómodo para el dedo */
+            font: inherit; font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center;
+            padding: 10px 12px; border-radius: 999px; cursor: pointer;
+            border: 1.5px solid var(--ad-c, var(--accent));
+            white-space: normal; overflow-wrap: anywhere; /* si el texto es largo, baja a 2 líneas en vez de cortarse */
+            display: flex; align-items: center; justify-content: center;
+            touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+            transition: transform .15s ease, opacity .15s ease;
+        }
+        .ad-btn:active { transform: scale(.97); opacity: .9; }
+        .ad-btn-pri { background: var(--ad-c, var(--accent)); color: var(--ad-on, #111); }
+        .ad-btn-sec { background: transparent; color: var(--ad-accent, var(--accent-ink)); }
+        @media (min-width: 640px) {
+            .ad-btn { flex: 0 1 auto; min-width: 150px; min-height: 40px; }
+        }
+        /* Carrusel de anuncios (1 o muchos) */
+        .ad-track {
+            display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden;
+            scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+            scrollbar-width: none; padding-bottom: 16px; margin-bottom: -10px;
+            overscroll-behavior-x: contain;
+        }
+        .ad-track::-webkit-scrollbar { display: none; }
+        .ad-track > .ad-banner { flex: 0 0 100%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; }
+        #adSugerencias .ad-track > .ad-banner:hover { transform: none; }
+        .ad-dots { justify-content: center; align-items: center; gap: 6px; padding-top: 2px; }
+        .ad-dot {
+            width: 6px; height: 6px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+            background: var(--muted); opacity: .35; transition: width .25s ease, opacity .25s ease, background .25s ease;
+        }
+        .ad-dot.on { width: 18px; opacity: 1; background: var(--accent-ink, var(--accent)); }
+        @media (min-width: 640px) { #adSugerencias .ad-banner-title { font-size: 16px; } #adSugerencias .ad-banner-sub { font-size: 12.5px; } }
+
+        /* Publicidad en Inicio (arriba de Últimos movimientos): el título y la sección solo se ven cuando hay una promo activa */
+        #adSugerencias .ad-sug-head { display: none; }
+        #adSugerencias:has(#adBanner:not([style*="none"])) .ad-sug-head { display: flex; }
+        #adSugerencias:not(:has(#adBanner:not([style*="none"]))) { display: none; }
+        .ad-sug-label { font-size: 11px; font-weight: 500; color: var(--text-3); letter-spacing: .02em; }
+
+        /* ══════════ BARRA DE SCROLL ══════════ */
+        :root { --sb-thumb: rgba(255,255,255,.16); --sb-thumb-hover: rgba(255,255,255,.34); }
+        :root[data-theme="light"] { --sb-thumb: rgba(0,0,0,.20); --sb-thumb-hover: rgba(0,0,0,.38); }
+
+        /* PC: barra fina, redondeada y que se oscurece al pasar el mouse */
+        ::-webkit-scrollbar { width: 12px; height: 12px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-corner { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: var(--sb-thumb); border-radius: 999px;
+            border: 3px solid transparent; background-clip: padding-box;
+            min-height: 48px; transition: background-color .2s ease;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover); background-clip: padding-box; }
+        ::-webkit-scrollbar-thumb:active { background: var(--sb-thumb-hover); background-clip: padding-box; }
+        /* Firefox */
+        @supports not selector(::-webkit-scrollbar) {
+            * { scrollbar-width: thin; scrollbar-color: var(--sb-thumb) transparent; }
+        }
+
+        /* PC: reserva siempre el espacio de la barra para que el header no se corra entre secciones cortas y largas */
+        @media (min-width: 1024px) and (pointer: fine) {
+            html { scrollbar-gutter: stable; }
+        }
+
+        /* Celular / tablet (PWA instalada): sin barra visible, el scroll sigue funcionando igual */
+        @media (max-width: 1023px), (pointer: coarse) {
+            html, body, * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+            *::-webkit-scrollbar, ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; background: transparent !important; }
+        }
 
         /* Cuenta */
         .profile-card { display: flex; align-items: center; gap: 14px; }
@@ -1478,13 +1638,6 @@
             #vista-mas .mas-wide > .v-head, #vista-mas .mas-wide > p { grid-column: 1 / -1; }
             #vista-mas .mas-wide > .profile-card, #vista-mas .mas-wide > .menu-list, #vista-mas .mas-wide > .btn-salir { grid-column: 1; }
             #vista-mas .mas-wide > .app-footer { grid-column: 2; grid-row: 2 / span 3; }
-        }
-        /* Sumar puntos en PC: lista a la izquierda, "Cómo funciona" a la derecha */
-        @media (min-width: 1024px) {
-            #vista-sumar .sumar-wide { max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
-            #vista-sumar .sumar-wide > * { margin-top: 0; }
-            #vista-sumar .sumar-wide > .v-head { grid-column: 1 / -1; }
-            #vista-sumar .sumar-wide > .m-steps { position: sticky; top: 24px; }
         }
         #vista-actividad .act-wide { max-width: 680px; }
         @media (min-width: 1024px) {
@@ -1846,7 +1999,35 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
     transition: transform .1s, background .2s; -webkit-tap-highlight-color: transparent;
 }
 .sheet-ghost:active { transform: scale(.98); }
+/* MODAL AYUDA */
+.sheet-opt-btn { width: 100%; border: 0; text-align: left; font-family: inherit; color: inherit; cursor: pointer; text-decoration: none;
+    transition: background .2s ease, transform .15s cubic-bezier(.22,1,.36,1); -webkit-tap-highlight-color: transparent; }
+.sheet-opt-btn:hover { background: var(--subtle); }
+.sheet-opt-btn:active { transform: scale(.98); }
+.sheet-opt-btn .sheet-opt-chev { margin-left: auto; flex-shrink: 0; color: var(--text-3); }
+#modalAyuda .ayuda-vista { display: none; }
+#modalAyuda[data-vista="menu"] .ayuda-menu, #modalAyuda[data-vista="como"] .ayuda-como { display: block; animation: ayudaIn .3s cubic-bezier(.22,1,.36,1) both; }
+@keyframes ayudaIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ayuda-steps { margin: 16px 2px 16px; }
+.ayuda-steps .paso-fila { display: flex; gap: 12px; align-items: flex-start; }
+.ayuda-steps .paso-num { background: var(--surface-2); border: 0; color: var(--accent-ink); }
+.ayuda-steps .paso-conector { background: var(--line); }
+.ayuda-steps .paso-t { font-size: 13px; font-weight: 600; color: var(--text); margin: 0; line-height: 1.35; }
+.ayuda-steps .paso-s { font-size: 12px; color: var(--text-2); margin: 2px 0 0; line-height: 1.5; }
+.ayuda-steps .paso-s b { color: var(--text); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { #modalAyuda .ayuda-vista { animation: none !important; } }
 </style>
+<style id="mqb-perf">
+/* Celulares / pantallas táctiles: sin desenfoque de fondo (backdrop-filter) en capas que cubren la pantalla.
+   Es lo más caro de pintar en un celular; el oscurecimiento del fondo se mantiene. */
+@media (hover: none) and (pointer: coarse) {
+    #comprobanteOverlay, #tycOverlay, #canjeOverlay, #howToInstallOverlay, #logoutOverlay,
+    .sheet-overlay, #promoMuteBtn, .promo-x-btn, #installBanner, #installToast, .glass {
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    }
+}
+</style>
+<link rel="stylesheet" href="tailwind.css">
 </head>
 <body>
 
@@ -2079,9 +2260,9 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
                     <button class="m-quick-item" onclick="abrirActividad()">
                         <span class="m-quick-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span>Actividad</span>
                     </button>
-                    <a class="m-quick-item" href="https://wa.me/543735468085?text=Hola%2C%20necesito%20ayuda%20con%20mi%20cuenta%20de%20puntos%20de%20M%C3%A1s%20que%20Burgers." target="_blank" rel="noopener noreferrer">
+                    <button type="button" class="m-quick-item" onclick="abrirAyuda()">
                         <span class="m-quick-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span>Ayuda</span>
-                    </a>
+                    </button>
                     <button id="btnComoInstalar" class="m-quick-item" onclick="abrirComoInstalar()">
                         <span class="m-quick-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span>Instalar</span>
                     </button>
@@ -2115,6 +2296,18 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
                     </div>
                 </section>
 
+                    <!-- PUBLICIDAD (arriba de Últimos movimientos) -->
+                    <section id="adSugerencias" class="anim-fadein delay-3">
+                        <div class="m-section-head ad-sug-head">
+                            <h3 class="m-title">Sugerencias</h3>
+                            <span class="ad-sug-label">Publicidad</span>
+                        </div>
+                        <div id="adBanner" class="ad-carousel" style="display:none">
+                            <div id="adTrack" class="ad-track"></div>
+                            <div id="adDots" class="ad-dots" style="display:none"></div>
+                        </div>
+                    </section>
+
                     <section class="anim-fadein delay-2">
                         <div class="m-section-head">
                             <h3 class="m-title">Últimos movimientos</h3>
@@ -2122,6 +2315,7 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
                         </div>
                         <div id="recientesContainer" class="m-list divide-y divide-white/[0.04]"></div>
                     </section>
+
                 </div>
 
             </div>
@@ -2158,22 +2352,6 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
                 <section id="seccionGana" class="anim-fadein delay-2">
                                         <div id="ganaPuntosContainer" class="m-list divide-y divide-white/[0.04]"></div>
 
-                    <!-- BANNER PUBLICITARIO -->
-                    <div id="adBanner" class="ad-banner mt-3" style="display:none">
-                        <div class="ad-banner-img-wrap">
-                            <img id="adBannerImg" src="" alt="Promoción">
-                        </div>
-                        <div class="ad-banner-divider"></div>
-                        <div class="ad-banner-content">
-                            <div class="ad-banner-tag">
-                                <span class="ad-banner-tag-dot"></span>
-                                <span id="adBannerTag" class="ad-banner-tag-text">Promo activa</span>
-                            </div>
-                            <p id="adBannerTitle" class="ad-banner-title"></p>
-                            <p id="adBannerSub" class="ad-banner-sub"></p>
-                        </div>
-                    </div>
-
                     <!-- BANNER INSTALAR APP -->
                     <div id="installInlineBanner" class="mt-3" style="display:none;">
                         <button onclick="abrirComoInstalar()" style="width:100%;background:rgba(37,99,235,0.07);border:1px solid rgba(37,99,235,0.2);border-radius:1.15rem;padding:13px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background 0.2s;text-align:left;-webkit-tap-highlight-color:transparent;" onmouseover="this.style.background='rgba(37,99,235,0.13)'" onmouseout="this.style.background='rgba(37,99,235,0.07)'" onmousedown="this.style.transform='scale(0.99)'" onmouseup="this.style.transform=''">
@@ -2194,45 +2372,6 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
                         </button>
                     </div>
                 </section>
-
-                <div class="m-card m-steps">
-                    <h4 class="text-[9px] uppercase tracking-[0.3em] font-black text-slate-500 mb-4">Cómo funciona</h4>
-
-                    <div class="flex gap-3 items-start">
-                        <div class="paso-num">1</div>
-                        <div class="pt-0.5">
-                            <p class="text-xs font-bold text-white">Pedí en caja</p>
-                            <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed">Elegí un producto que sume y pedile al cajero que te sume tus puntos.</p>
-                        </div>
-                    </div>
-                    <div class="paso-conector"></div>
-
-                    <div class="flex gap-3 items-start">
-                        <div class="paso-num">2</div>
-                        <div class="pt-0.5">
-                            <p class="text-xs font-bold text-white">Acumulá puntos</p>
-                            <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed">Llegá al mínimo requerido de cada premio.</p>
-                        </div>
-                    </div>
-                    <div class="paso-conector"></div>
-
-                    <div class="flex gap-3 items-start">
-                        <div class="paso-num">3</div>
-                        <div class="pt-0.5">
-                            <p class="text-xs font-bold text-white">Mostrá esta pantalla</p>
-                            <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed">Enseñá tu tarjeta en caja <b class="text-white/60">antes</b> de pagar.</p>
-                        </div>
-                    </div>
-                    <div class="paso-conector"></div>
-
-                    <div class="flex gap-3 items-start">
-                        <div class="paso-num"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>
-                        <div class="pt-0.5">
-                            <p class="text-xs font-bold text-white">Disfrutá tu premio</p>
-                            <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed">Los puntos se descuentan al canjear.</p>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -3292,16 +3431,7 @@ function obtenerSaludo() {
         const banner = document.getElementById('adBanner');
         if (!banner) return;
         try {
-            const data = await getAdConfig();
-            if (data && data.activa && data.imagen && data.titulo) {
-                document.getElementById('adBannerImg').src           = data.imagen;
-                document.getElementById('adBannerTitle').textContent = data.titulo;
-                document.getElementById('adBannerSub').textContent   = data.subtitulo || '';
-                document.getElementById('adBannerTag').textContent   = data.tag || 'Promo activa';
-                banner.style.display = 'flex';
-            } else {
-                banner.style.display = 'none';
-            }
+            window.aplicarAdBanner(await getAdConfig());
         } catch (e) {
             banner.style.display = 'none';
         }
@@ -3697,6 +3827,64 @@ function obtenerSaludo() {
     </div>
 </div>
 
+<!-- MODAL AYUDA -->
+<div id="modalAyuda" class="sheet-overlay" data-vista="menu" onclick="if(event.target===this) cerrarAyuda()">
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ayudaTitle">
+        <div class="sheet-grip"></div>
+        <div class="sheet-head">
+            <span class="sheet-ico"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+            <h3 id="ayudaTitle" class="sheet-title">Ayuda</h3>
+            <button type="button" class="sheet-close" onclick="cerrarAyuda()" aria-label="Cerrar"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+
+        <div class="ayuda-vista ayuda-menu">
+            <p class="sheet-text">¿Cómo podemos ayudarte? Elegí una opción.</p>
+            <div class="sheet-opts">
+                <a class="sheet-opt sheet-opt-btn" href="https://wa.me/5493735468085?text=Hola%2C%20necesito%20ayuda%20con%20mi%20cuenta%20de%20puntos%20de%20M%C3%A1s%20que%20Burgers." target="_blank" rel="noopener noreferrer" onclick="setTimeout(cerrarAyuda, 150)">
+                    <span class="sheet-opt-ico"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+                    <div><div class="sheet-opt-title">Contactar al local</div><div class="sheet-opt-sub">Escribinos por WhatsApp.</div></div>
+                    <svg class="sheet-opt-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <button type="button" class="sheet-opt sheet-opt-btn" onclick="ayudaVista('como')">
+                    <span class="sheet-opt-ico"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+                    <div><div class="sheet-opt-title">Ver cómo funciona</div><div class="sheet-opt-sub">Los pasos para sumar y canjear tus puntos.</div></div>
+                    <svg class="sheet-opt-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
+            <div class="sheet-btns">
+                <button type="button" class="sheet-ghost" onclick="cerrarAyuda()">Cerrar</button>
+            </div>
+        </div>
+
+        <div class="ayuda-vista ayuda-como">
+            <div class="ayuda-steps">
+            <div class="paso-fila">
+                <div class="paso-num">1</div>
+                <div class="pt-0.5"><p class="paso-t">Pedí en caja</p><p class="paso-s">Elegí un producto que sume y pedile al cajero que te sume tus puntos.</p></div>
+            </div>
+            <div class="paso-conector"></div>
+            <div class="paso-fila">
+                <div class="paso-num">2</div>
+                <div class="pt-0.5"><p class="paso-t">Acumulá puntos</p><p class="paso-s">Llegá al mínimo requerido de cada premio.</p></div>
+            </div>
+            <div class="paso-conector"></div>
+            <div class="paso-fila">
+                <div class="paso-num">3</div>
+                <div class="pt-0.5"><p class="paso-t">Mostrá esta pantalla</p><p class="paso-s">Enseñá tu tarjeta en caja <b>antes</b> de pagar.</p></div>
+            </div>
+            <div class="paso-conector"></div>
+            <div class="paso-fila">
+                <div class="paso-num"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>
+                <div class="pt-0.5"><p class="paso-t">Disfrutá tu premio</p><p class="paso-s">Los puntos se descuentan al canjear.</p></div>
+            </div>
+            </div>
+            <div class="sheet-btns">
+                <button type="button" class="sheet-ghost" onclick="ayudaVista('menu')">Volver</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
     function _sheet(id, abrir) {
         document.getElementById(id).classList.toggle('open', abrir);
@@ -3704,11 +3892,19 @@ function obtenerSaludo() {
     }
     function abrirModalOlvidePin()      { _sheet('modalOlvidePin', true); }
     function cerrarModalOlvidePin()     { _sheet('modalOlvidePin', false); }
+    function ayudaVista(v) {
+        var m = document.getElementById('modalAyuda');
+        m.setAttribute('data-vista', v);
+        document.getElementById('ayudaTitle').textContent = v === 'como' ? 'Cómo funciona' : 'Ayuda';
+        var p = m.querySelector('.sheet-panel'); if (p) p.scrollTop = 0;
+    }
+    function abrirAyuda()  { ayudaVista('menu'); _sheet('modalAyuda', true); }
+    function cerrarAyuda() { _sheet('modalAyuda', false); }
     function abrirModalNoTengoCuenta()  { _sheet('modalNoTengoCuenta', true); }
     function cerrarModalNoTengoCuenta() { _sheet('modalNoTengoCuenta', false); }
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
-        cerrarModalOlvidePin(); cerrarModalNoTengoCuenta();
+        cerrarModalOlvidePin(); cerrarModalNoTengoCuenta(); cerrarAyuda();
     });
 </script>
 <script>
@@ -3723,8 +3919,7 @@ function obtenerSaludo() {
         n = ALIAS[n] || n;
         return VISTAS.indexOf(n) > -1 ? n : 'inicio';
     }
-    function mostrar(nombre) {
-        nombre = normalizar(nombre);
+    function aplicarVista(nombre) {
         VISTAS.forEach(function (v) {
             var el = document.getElementById('vista-' + v);
             if (el) el.classList.toggle('activa', v === nombre);
@@ -3734,6 +3929,16 @@ function obtenerSaludo() {
         });
         if (actual !== nombre) window.scrollTo(0, 0);
         actual = nombre;
+    }
+    function mostrar(nombre) {
+        nombre = normalizar(nombre);
+        var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // Cruce suave entre pantallas cuando el navegador lo soporta; si no, queda el fundido por CSS
+        var tactil = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        if (actual !== null && actual !== nombre && document.startViewTransition && !reducir && !tactil) {
+            try { document.startViewTransition(function () { aplicarVista(nombre); }); return; } catch (e) {}
+        }
+        aplicarVista(nombre);
     }
     window.irA = function (nombre) {
         nombre = normalizar(nombre);
@@ -3807,7 +4012,19 @@ function obtenerSaludo() {
     window.toggleTheme = function () {
         var actual = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
         var nuevo = actual === 'light' ? 'dark' : 'light';
-        aplicarTema(nuevo);
+        var root = document.documentElement;
+        var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (document.startViewTransition && !reducir) {
+            root.classList.add('vt-theme');
+            var t;
+            try { t = document.startViewTransition(function () { aplicarTema(nuevo); }); } catch (e) { t = null; }
+            if (t) {
+                var quitar = function () { root.classList.remove('vt-theme'); };
+                t.finished.then(quitar, quitar);
+            } else { root.classList.remove('vt-theme'); aplicarTema(nuevo); }
+        } else {
+            aplicarTema(nuevo);
+        }
         try { localStorage.setItem('mqb_theme', nuevo); } catch (e) {}
     };
     aplicarTema(document.documentElement.getAttribute('data-theme') || 'dark');
