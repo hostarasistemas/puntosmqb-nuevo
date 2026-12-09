@@ -351,18 +351,199 @@ window._onProductosActualizados = function() {
 };
 
 // ── Callback global: cuando publicidad cambia en RT ────────
-window._onPublicidadActualizada = function(data) {
-    const banner = document.getElementById('adBanner');
-    if (!banner) return;
-    if (data && data.activa && data.imagen && data.titulo) {
-        document.getElementById('adBannerImg').src           = data.imagen;
-        document.getElementById('adBannerTitle').textContent = data.titulo;
-        document.getElementById('adBannerSub').textContent   = data.subtitulo || '';
-        document.getElementById('adBannerTag').textContent   = data.tag || 'Promo activa';
-        banner.style.display = 'flex';
-    } else {
-        banner.style.display = 'none';
+// Secciones internas a las que puede apuntar un botón del anuncio
+const AD_SECCIONES = ['inicio', 'canjes', 'sumar', 'mas', 'actividad'];
+
+// Convierte un botón guardado en Firestore en una URL segura (o una sección interna)
+function adResolverDestino(b) {
+    if (!b || !b.texto || !b.destino) return null;
+    const destino = String(b.destino).trim();
+    if (b.tipo === 'seccion') {
+        return AD_SECCIONES.includes(destino) ? { seccion: destino } : null;
     }
+    if (b.tipo === 'whatsapp') {
+        const num = destino.replace(/\D/g, '');
+        return num.length >= 8 ? { url: 'https://wa.me/' + num } : null;
+    }
+    // tipo 'url': solo http(s), nunca javascript: ni data:
+    try {
+        const u = new URL(/^https?:\/\//i.test(destino) ? destino : 'https://' + destino);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? { url: u.href } : null;
+    } catch (_) { return null; }
+}
+
+// Devuelve la lista de anuncios activos y completos.
+// Formato nuevo: { anuncios: [ ... ] }. Formato viejo (un solo anuncio en el documento): se trata como lista de 1.
+function adNormalizarLista(data) {
+    if (!data) return [];
+    const lista = Array.isArray(data.anuncios) ? data.anuncios : (data.titulo ? [data] : []);
+    return lista.filter(a => a && a.activa && a.imagen && a.titulo);
+}
+
+// Texto negro o blanco según qué tan claro es el color (para que el botón se lea siempre)
+function adTextoSobre(hex) {
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+    if (!m) return '#111';
+    const [r, g, b] = [m[1], m[2], m[3]].map(x => parseInt(x, 16));
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#111' : '#fff';
+}
+
+// Crea la tarjeta de UN anuncio (con sus botones)
+function adCrearSlide(a, primero) {
+    const slide = document.createElement('div');
+    slide.className = 'ad-banner';
+    if (/^#[0-9a-f]{6}$/i.test(a.color || '')) {
+        slide.style.setProperty('--ad-accent', a.color);
+        slide.style.setProperty('--ad-on', adTextoSobre(a.color));
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'ad-banner-img-wrap';
+    const img = document.createElement('img');
+    img.alt = '';
+    img.decoding = 'async';
+    if (!primero) img.loading = 'lazy';
+    img.src = a.imagen;
+    wrap.appendChild(img);
+
+    const divi = document.createElement('div');
+    divi.className = 'ad-banner-divider';
+
+    const content = document.createElement('div');
+    content.className = 'ad-banner-content';
+
+    const tag = document.createElement('div');
+    tag.className = 'ad-banner-tag';
+    const dot = document.createElement('span');
+    dot.className = 'ad-banner-tag-dot';
+    const tagTxt = document.createElement('span');
+    tagTxt.className = 'ad-banner-tag-text';
+    tagTxt.textContent = a.tag || 'Promo activa';
+    tag.append(dot, tagTxt);
+
+    const title = document.createElement('p');
+    title.className = 'ad-banner-title';
+    title.textContent = a.titulo;
+    const sub = document.createElement('p');
+    sub.className = 'ad-banner-sub';
+    sub.textContent = a.subtitulo || '';
+
+    content.append(tag, title, sub);
+
+    const botones = (Array.isArray(a.botones) ? a.botones : []).slice(0, 2);
+    const cont = document.createElement('div');
+    cont.className = 'ad-banner-btns';
+    botones.forEach((b) => {
+        const dest = adResolverDestino(b);
+        if (!dest) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ad-btn ' + (b.estilo === 'secundario' ? 'ad-btn-sec' : 'ad-btn-pri');
+        btn.textContent = b.texto;
+        btn.addEventListener('click', () => {
+            if (dest.seccion && typeof irA === 'function') irA(dest.seccion);
+            else if (dest.url) window.open(dest.url, '_blank', 'noopener,noreferrer');
+        });
+        cont.appendChild(btn);
+    });
+    slide.append(wrap, divi, content);
+    // Los botones van como fila propia de la tarjeta (a todo el ancho), no dentro de la columna de texto
+    if (cont.children.length) slide.appendChild(cont);
+    return slide;
+}
+
+// ── Carrusel de anuncios ──
+let _adFirma = '';
+let _adTimer = null;
+let _adPausaHasta = 0;
+let _adListeners = false;
+
+function adIndiceActual() {
+    const track = document.getElementById('adTrack');
+    if (!track || !track.clientWidth) return 0;
+    return Math.round(track.scrollLeft / track.clientWidth);
+}
+
+function adMarcarDot() {
+    const i = adIndiceActual();
+    document.querySelectorAll('#adDots .ad-dot').forEach((d, n) => d.classList.toggle('on', n === i));
+}
+
+function adIrA(i, suave = true) {
+    const track = document.getElementById('adTrack');
+    if (!track) return;
+    track.scrollTo({ left: i * track.clientWidth, behavior: suave ? 'smooth' : 'auto' });
+}
+
+function adIniciarAutoplay(total) {
+    clearInterval(_adTimer);
+    _adTimer = null;
+    if (total < 2) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    _adTimer = setInterval(() => {
+        const track = document.getElementById('adTrack');
+        if (!track || !track.clientWidth) return;          // sección oculta
+        if (document.hidden || Date.now() < _adPausaHasta) return; // pestaña oculta o el usuario está tocando
+        adIrA((adIndiceActual() + 1) % total);
+    }, 6000);
+}
+
+// Pinta los anuncios. Lo usan el listener en tiempo real y la carga inicial.
+window.aplicarAdBanner = function(data) {
+    const wrap  = document.getElementById('adBanner');
+    const track = document.getElementById('adTrack');
+    const dots  = document.getElementById('adDots');
+    if (!wrap || !track) return;
+
+    const lista = adNormalizarLista(data);
+    if (!lista.length) {
+        clearInterval(_adTimer);
+        _adFirma = '';
+        track.innerHTML = '';
+        if (dots) dots.innerHTML = '';
+        wrap.style.display = 'none';
+        return;
+    }
+
+    // Solo reconstruimos si algo cambió (así no se pierde la posición del carrusel)
+    const firma = JSON.stringify(lista);
+    if (firma !== _adFirma) {
+        _adFirma = firma;
+        track.innerHTML = '';
+        lista.forEach((a, i) => track.appendChild(adCrearSlide(a, i === 0)));
+        track.scrollLeft = 0;
+
+        dots.innerHTML = '';
+        if (lista.length > 1) {
+            lista.forEach((_, i) => {
+                const d = document.createElement('button');
+                d.type = 'button';
+                d.className = 'ad-dot' + (i === 0 ? ' on' : '');
+                d.setAttribute('aria-label', 'Anuncio ' + (i + 1));
+                d.addEventListener('click', () => { _adPausaHasta = Date.now() + 10000; adIrA(i); });
+                dots.appendChild(d);
+            });
+        }
+        dots.style.display = lista.length > 1 ? 'flex' : 'none';
+        adIniciarAutoplay(lista.length);
+    }
+    wrap.style.display = 'block';
+
+    if (!_adListeners) {
+        _adListeners = true;
+        let raf = null;
+        track.addEventListener('scroll', () => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => { raf = null; adMarcarDot(); });
+        }, { passive: true });
+        ['pointerdown', 'touchstart', 'wheel'].forEach(ev =>
+            track.addEventListener(ev, () => { _adPausaHasta = Date.now() + 10000; }, { passive: true }));
+    }
+};
+
+// ── Callback global: cuando publicidad cambia en RT ────────
+window._onPublicidadActualizada = function(data) {
+    window.aplicarAdBanner(data);
 };
 
 // Al cargar la página iniciamos base de datos y sesión
@@ -577,7 +758,7 @@ function renderPremios() {
             <div class="flex gap-4">
                 <div class="w-20 h-20 flex-shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-slate-800 flex items-center justify-center">
                     ${tieneImagen
-                        ? `<img src="${p.imagen}" alt="${p.nombre}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\'text-3xl\'>\u{1F354}</span>'">`
+                        ? `<img src="${p.imagen}" alt="${p.nombre}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\'text-3xl\'>\u{1F354}</span>'">`
                         : `<span class="text-3xl">\u{1F354}</span>`
                     }
                 </div>
@@ -681,16 +862,32 @@ function cerrarCanje() {
     document.body.style.overflow = '';
 }
 
+// html2canvas pesa ~200 KB: solo se descarga cuando alguien comparte/descarga un comprobante
+let _h2cPromise = null;
+function cargarHtml2Canvas() {
+    if (window.html2canvas) return Promise.resolve();
+    if (_h2cPromise) return _h2cPromise;
+    _h2cPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+        s.onload = () => resolve();
+        s.onerror = () => { _h2cPromise = null; reject(new Error('No se pudo cargar html2canvas')); };
+        document.head.appendChild(s);
+    });
+    return _h2cPromise;
+}
+
 function renderHistorial() {
     const container = document.getElementById("historialContainer");
     container.innerHTML = "";
+    const filasHist = [];
 
     const logs = [...usuarioActual.historial].reverse().slice(0, 5);
     window.historialActual = logs; // Guardamos la referencia para el comprobante
 
     logs.forEach((h, index) => {
         const esSuma = h.puntos > 0;
-        container.innerHTML += `
+        filasHist.push(`
             <div onclick="abrirComprobante(${index})" class="flex justify-between items-center p-5 ${index !== logs.length - 1 ? 'border-b border-white/5' : ''} cursor-pointer hover:bg-white/[0.04] transition-colors active:scale-[0.98]">
                 <div class="flex items-center gap-4">
                     <div class="w-10 h-10 rounded-full flex items-center justify-center ${esSuma ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}">
@@ -705,8 +902,9 @@ function renderHistorial() {
                     ${esSuma ? '+' : ''}${h.puntos}
                 </span>
             </div>
-        `;
+        `);
     });
+    container.innerHTML = filasHist.join('');
 }
 
 // ── SISTEMA DE COMPROBANTES ─────────────────────────────────
@@ -750,6 +948,7 @@ async function copiarComprobante() {
 
     try {
         const captureDiv = document.getElementById('comprobanteCaptura');
+        await cargarHtml2Canvas();
         const canvas = await html2canvas(captureDiv, {
             backgroundColor: getComputedStyle(captureDiv).backgroundColor || '#0f172a', // Fondo base según el tema (claro/oscuro)
             scale: 3, // Alta calidad
