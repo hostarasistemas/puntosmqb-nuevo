@@ -4169,7 +4169,9 @@ function obtenerSaludo() {
 
             const buscar = () => reg.update().catch(() => {});
             buscar();
-            setInterval(buscar, 60000);   // con la app abierta, revisa cada minuto
+            setInterval(buscar, 15000);   // con la app abierta, revisa cada 15 segundos
+            window.addEventListener('focus', buscar);    // al volver a la ventana (PC)
+            window.addEventListener('online', buscar);   // al recuperar internet
 
             // Cuando el usuario vuelve a abrir o enfocar la app
             document.addEventListener('visibilitychange', () => {
