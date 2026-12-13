@@ -2116,16 +2116,36 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 .bio-botones button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .bio-si { background: var(--accent); color: #111; }
 .bio-no { background: var(--surface-2); color: var(--text); }
-#bioToast { position: fixed; top: max(env(safe-area-inset-top, 0px), 14px); left: 16px; right: 16px; margin: 0 auto; max-width: 380px; z-index: 99996; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 22px; background: var(--surface); color: var(--text); border: 1px solid var(--line); box-shadow: 0 18px 45px rgba(0,0,0,.35); opacity: 0; visibility: hidden; transform: translateY(-16px); transition: opacity .25s, transform .25s, visibility 0s linear .25s; pointer-events: none; }
-#bioToast.show { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-#bioToast b { display: block; font-size: 14px; }
-#bioToast small { display: block; font-size: 12px; color: var(--muted); }
-.bio-check { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #16a34a; color: #fff; }
-#bioToast.show .bio-check { animation: bioPop .45s cubic-bezier(.34,1.56,.64,1) both; }
-#bioToast.show .bio-check path { stroke-dasharray: 24; animation: bioTrazo .4s .2s ease both; }
-@keyframes bioPop { from { transform: scale(0); } to { transform: scale(1); } }
-@keyframes bioTrazo { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { #bioToast, #bioToast * { animation: none !important; transition: none !important; } }
+#mqbBioHud { position: fixed; inset: 0; z-index: 100003; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.25); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .28s ease, visibility 0s linear .28s; }
+#mqbBioHud.active { opacity: 1; visibility: visible; transition-delay: 0s; }
+.mqb-hud-squircle { box-sizing: border-box; width: 185px; height: 185px; border-radius: 40px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--text); background: rgba(22,22,28,.86); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 25px 50px -12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.22); transform: scale(.84); opacity: 0; transition: transform .42s cubic-bezier(.34,1.56,.64,1), opacity .25s ease; }
+:root[data-theme="light"] .mqb-hud-squircle { background: rgba(255,255,255,.9); border-color: rgba(11,11,14,.1); }
+#mqbBioHud.active .mqb-hud-squircle { transform: scale(1); opacity: 1; }
+.hud-icon-stage { position: relative; width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+#mqbBioHud.active .hud-icon-stage { animation: hudBounce .45s cubic-bezier(.34,1.56,.64,1) .42s forwards; }
+.hud-ripple { position: absolute; inset: 4px; border-radius: 50%; border: 2px solid #10b981; opacity: 0; }
+#mqbBioHud.active .hud-ripple { animation: hudWave .75s cubic-bezier(.16,1,.3,1) .44s forwards; }
+.hud-circle-svg { width: 72px; height: 72px; transform: rotate(-90deg); }
+.hud-circle-track { fill: none; stroke: rgba(139,139,150,.16); stroke-width: 4.5; }
+.hud-circle-stroke { fill: none; stroke: #10b981; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 195; stroke-dashoffset: 195; }
+#mqbBioHud.active .hud-circle-stroke { animation: drawHudCircle .48s cubic-bezier(.25,1,.5,1) .08s forwards; }
+.hud-check-svg { position: absolute; width: 34px; height: 34px; }
+.hud-check-stroke { fill: none; stroke: #10b981; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 44; stroke-dashoffset: 44; }
+#mqbBioHud.active .hud-check-stroke { animation: drawCheck2Step .44s cubic-bezier(.22,1,.36,1) .42s forwards; }
+.mqb-hud-squircle.is-off .hud-ripple { border-color: #ef4444; }
+.mqb-hud-squircle.is-off .hud-circle-stroke, .mqb-hud-squircle.is-off .hud-check-stroke { stroke: #ef4444; }
+.hud-text-wrap { opacity: 0; transform: translateY(8px); transition: opacity .35s ease .45s, transform .4s cubic-bezier(.22,1,.36,1) .45s; }
+#mqbBioHud.active .hud-text-wrap { opacity: 1; transform: none; }
+.hud-title { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.hud-sub { font-size: 11px; line-height: 1.35; color: var(--muted); margin-top: 2px; }
+@keyframes hudBounce { 0% { transform: scale(1); } 45% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes hudWave { 0% { transform: scale(.9); opacity: .75; } 100% { transform: scale(1.52); opacity: 0; } }
+@keyframes drawHudCircle { to { stroke-dashoffset: 0; } }
+@keyframes drawCheck2Step { 0% { stroke-dashoffset: 44; } 45% { stroke-dashoffset: 26; } 100% { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    #mqbBioHud, #mqbBioHud * { animation: none !important; transition: none !important; }
+    #mqbBioHud.active .hud-circle-stroke, #mqbBioHud.active .hud-check-stroke { stroke-dashoffset: 0; }
+}
 /* Login del alto visible real: en celulares 100vh incluye lo que tapa la barra del navegador */
 #loginSection { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
 /* "Ingresar" apagado hasta completar el PIN (mientras carga conserva su color) */
@@ -3406,9 +3426,23 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
 </div>
 
 <!-- AVISO DE BIOMETRÍA -->
-<div id="bioToast" role="status" aria-live="polite">
-    <span class="bio-check"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>
-    <span><b id="bioToastTitulo"></b><small id="bioToastSub"></small></span>
+<div id="mqbBioHud" role="status" aria-live="polite">
+    <div id="hudSquircle" class="mqb-hud-squircle">
+        <div class="hud-icon-stage" aria-hidden="true">
+            <div class="hud-ripple"></div>
+            <svg class="hud-circle-svg" viewBox="0 0 72 72">
+                <circle class="hud-circle-track" cx="36" cy="36" r="31"></circle>
+                <circle class="hud-circle-stroke" cx="36" cy="36" r="31"></circle>
+            </svg>
+            <svg class="hud-check-svg" viewBox="0 0 28 28">
+                <path id="hudStrokePath" class="hud-check-stroke" d="M6.5 14.8l5.2 5.2L21.5 9.2"></path>
+            </svg>
+        </div>
+        <div class="hud-text-wrap">
+            <div id="hudTitle" class="hud-title"></div>
+            <div id="hudSub" class="hud-sub"></div>
+        </div>
+    </div>
 </div>
 
 <!-- MODAL DE ANUNCIOS · se arma desde la pestaña ADS del admin -->
