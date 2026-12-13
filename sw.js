@@ -1,5 +1,6 @@
 // sw.js — Service Worker para Más que Burgers Puntos
-const CACHE_NAME = 'mqb-puntos-v3.3.3.6';
+// Cambiá este número cada vez que subas cambios: así aparece el aviso de actualización
+const CACHE_NAME = 'mqb-puntos-v2.6';
 
 const BASE = self.location.href.replace('/sw.js', '');
 
@@ -9,21 +10,25 @@ const STATIC_ASSETS = [
   `${BASE}/app.js`,
   `${BASE}/db.js`,
   `${BASE}/splash.js`,
-  `${BASE}/manifest.json`
+  `${BASE}/manifest.json`,
   `${BASE}/tailwind.css`
 ];
 
 self.addEventListener('install', event => {
-  self.skipWaiting();
+  // Sin skipWaiting acá: la versión nueva espera a que el usuario toque "Actualizar ahora"
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => {
         // 2. CAMBIAMOS addAll por map y catch para que no se rompa todo si falla un archivo
         return Promise.allSettled(
-            STATIC_ASSETS.map(url => cache.add(url).catch(err => console.warn(`No se pudo cachear: ${url}`)))
+            STATIC_ASSETS.map(url => cache.add(new Request(url, { cache: 'reload' })).catch(err => console.warn(`No se pudo cachear: ${url}`)))
         );
       })
   );
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
