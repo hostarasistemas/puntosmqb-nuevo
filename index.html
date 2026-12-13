@@ -3448,7 +3448,7 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
   </div>
 </div>
 <style>
-.mqb-sheet-backdrop { position: fixed; inset: 0; z-index: 100004; background: rgba(5,7,12,.48); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 14px 14px max(16px, env(safe-area-inset-bottom)); opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility 0s linear .28s; }
+.mqb-sheet-backdrop { position: fixed; inset: 0; z-index: 100004; background: rgba(5,7,12,.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 14px 14px max(16px, env(safe-area-inset-bottom)); opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility 0s linear .28s; }
 .mqb-sheet-backdrop.active { opacity: 1; visibility: visible; transition-delay: 0s; }
 .mqb-sheet-card { box-sizing: border-box; width: min(420px, 100%); border-radius: 32px; background: rgba(20,22,31,.94); backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 -12px 45px rgba(0,0,0,.45); padding: 12px 20px 16px; transform: translateY(110%); transition: transform .48s cubic-bezier(.22,1,.36,1); }
 :root[data-theme="light"] .mqb-sheet-card { background: rgba(255,255,255,.96); border-color: rgba(15,23,42,.1); }
@@ -4136,26 +4136,105 @@ function obtenerSaludo() {
         const habiaControl = !!navigator.serviceWorker.controller;   // false en la primera visita
         let recargando = false;
 
-        // Actualización obligatoria: aparece apenas empieza a descargarse y no se puede cerrar
-        function mostrar(texto, listo) {
-            boton.disabled = !listo;
-            boton.innerHTML = listo ? texto : '<span class="mqb-ios-spin"></span><span>' + texto + '</span>';
+        // Mientras está el aviso, todo lo demás queda bloqueado (también con teclado)
+        let bloqueados = [];
+        function bloquear(si) {
+            if (si && !bloqueados.length) {
+                bloqueados = [...document.body.children].filter(el => el !== hoja && !el.inert && !['SCRIPT', 'STYLE'].includes(el.tagName));
+                bloqueados.forEach(el => { el.inert = true; });
+            } else if (!si) {
+                bloqueados.forEach(el => { el.inert = false; });
+                bloqueados = [];
+            }
+        }
+
+        // Actualización obligatoria, pero espera su turno: primero el inicio de sesión
+        // y que el usuario cierre las ventanas emergentes
+        const VENTANAS = '.adm-overlay.open, .sheet-overlay.open, #tycOverlay.open, #promoMundialOverlay.open, #canjeOverlay.open, ' +
+            '#comprobanteOverlay.open, #logoutOverlay.open, #howToInstallOverlay.open, #mqbInstallBanner.open, #mqbBioHud.active';
+        let pendiente = null, segundosLibre = 0, reloj = null;
+
+        function libre() {
+            const login = document.getElementById('loginSection');
+            const carga = document.getElementById('global-loader');
+            return !!login && login.classList.contains('hidden')              // ya inició sesión
+                && (!carga || getComputedStyle(carga).display === 'none')     // terminó la pantalla de carga
+                && !document.querySelector(VENTANAS);                         // no hay ventanas abiertas
+        }
+
+        // Detecta cambios en los archivos de la web, aunque no se haya tocado sw.js
+        const ARCHIVOS = ['./', 'app.js', 'db.js', 'splash.js', 'tailwind.css'];
+        let versionNueva = null, revisando = false;
+
+        async function firma() {
+            const partes = await Promise.all(ARCHIVOS.map(async archivo => {
+                const r = await fetch(archivo + '?_=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+                if (r.status === 404) return '-';
+                if (!r.ok) throw new Error(archivo + ' ' + r.status);
+                return (r.headers.get('etag') || r.headers.get('last-modified') || '').replace('W/', '');
+            }));
+            return partes.join('|');
+        }
+
+        async function revisarArchivos() {
+            if (revisando || document.visibilityState !== 'visible') return;
+            revisando = true;
+            try {
+                const actual = await firma();
+                const instalada = localStorage.getItem('mqb_version');
+                if (!instalada) localStorage.setItem('mqb_version', actual);
+                else if (actual !== instalada) {
+                    versionNueva = actual;
+                    if (!hoja.classList.contains('active')) esperarTurno();
+                }
+            } catch (e) { /* sin internet: se vuelve a probar después */ }
+            revisando = false;
+        }
+
+        // Le pide al service worker que baje todo de nuevo y recarga
+        function descargarYRecargar() {
+            const canal = new MessageChannel();
+            const fallo = setTimeout(mostrar, 20000);
+            canal.port1.onmessage = e => {
+                clearTimeout(fallo);
+                if (!e.data.ok) return mostrar();
+                localStorage.setItem('mqb_version', versionNueva);
+                window.location.reload();
+            };
+            navigator.serviceWorker.controller.postMessage({ type: 'REFRESCAR' }, [canal.port2]);
+        }
+
+        function mostrar() {
+            boton.disabled = false;
+            boton.textContent = 'Actualizar ahora';
+            boton.onclick = () => {
+                boton.disabled = true;
+                boton.innerHTML = '<span class="mqb-ios-spin"></span><span>Instalando actualización...</span>';
+                if (!pendiente) return descargarYRecargar();
+                if (versionNueva) localStorage.setItem('mqb_version', versionNueva);
+                pendiente.postMessage({ type: 'SKIP_WAITING' });
+            };
             hoja.classList.add('active');
+            bloquear(true);
+        }
+
+        function esperarTurno() {
+            if (reloj) return;
+            reloj = setInterval(() => {
+                segundosLibre = libre() ? segundosLibre + 1 : 0;
+                if (segundosLibre < 3) return;   // 3 segundos seguidos sin nada abierto
+                clearInterval(reloj);
+                reloj = null;
+                mostrar();
+            }, 1000);
         }
 
         function vigilar(worker) {
             if (!worker || !navigator.serviceWorker.controller) return;
             const revisar = () => {
-                if (worker.state === 'installing') mostrar('Descargando...', false);
-                else if (worker.state === 'installed') {
-                    mostrar('Actualizar ahora', true);
-                    boton.onclick = () => {
-                        mostrar('Instalando actualización...', false);
-                        worker.postMessage({ type: 'SKIP_WAITING' });
-                    };
-                } else if (worker.state === 'redundant') {
-                    hoja.classList.remove('active');   // falló la descarga: no dejar la app trabada
-                }
+                if (worker.state !== 'installed') return;   // se descarga en silencio
+                pendiente = worker;
+                if (!hoja.classList.contains('active')) esperarTurno();
             };
             worker.addEventListener('statechange', revisar);
             revisar();
@@ -4167,9 +4246,12 @@ function obtenerSaludo() {
             vigilar(reg.installing);    // ya se está descargando
             reg.addEventListener('updatefound', () => vigilar(reg.installing));
 
-            const buscar = () => reg.update().catch(() => {});
+            const buscar = () => {
+                reg.update().catch(() => {});
+                if (navigator.serviceWorker.controller) revisarArchivos();
+            };
             buscar();
-            setInterval(buscar, 15000);   // con la app abierta, revisa cada 15 segundos
+            setInterval(buscar, 5000);    // con la app abierta, revisa cada 5 segundos
             window.addEventListener('focus', buscar);    // al volver a la ventana (PC)
             window.addEventListener('online', buscar);   // al recuperar internet
 
