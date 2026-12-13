@@ -2116,6 +2116,16 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 .bio-botones button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .bio-si { background: var(--accent); color: #111; }
 .bio-no { background: var(--surface-2); color: var(--text); }
+#bioToast { position: fixed; top: max(env(safe-area-inset-top, 0px), 14px); left: 16px; right: 16px; margin: 0 auto; max-width: 380px; z-index: 99996; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 22px; background: var(--surface); color: var(--text); border: 1px solid var(--line); box-shadow: 0 18px 45px rgba(0,0,0,.35); opacity: 0; visibility: hidden; transform: translateY(-16px); transition: opacity .25s, transform .25s, visibility 0s linear .25s; pointer-events: none; }
+#bioToast.show { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+#bioToast b { display: block; font-size: 14px; }
+#bioToast small { display: block; font-size: 12px; color: var(--muted); }
+.bio-check { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #16a34a; color: #fff; }
+#bioToast.show .bio-check { animation: bioPop .45s cubic-bezier(.34,1.56,.64,1) both; }
+#bioToast.show .bio-check path { stroke-dasharray: 24; animation: bioTrazo .4s .2s ease both; }
+@keyframes bioPop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes bioTrazo { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { #bioToast, #bioToast * { animation: none !important; transition: none !important; } }
 /* Login del alto visible real: en celulares 100vh incluye lo que tapa la barra del navegador */
 #loginSection { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
 /* "Ingresar" apagado hasta completar el PIN (mientras carga conserva su color) */
@@ -3393,6 +3403,12 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
             <button type="button" class="logout-ok" onclick="confirmarLogout()">Cerrar sesión</button>
         </div>
     </div>
+</div>
+
+<!-- AVISO DE BIOMETRÍA -->
+<div id="bioToast" role="status" aria-live="polite">
+    <span class="bio-check"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>
+    <span><b id="bioToastTitulo"></b><small id="bioToastSub"></small></span>
 </div>
 
 <!-- MODAL DE ANUNCIOS · se arma desde la pestaña ADS del admin -->
