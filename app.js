@@ -259,6 +259,27 @@ function animarPuntos(nuevoValor) {
     }, duracion / pasos);
 }
 
+// ── Puntos grandes: achicar el número para que no empuje al PIN ──
+function ajustarPuntos() {
+    const el = document.getElementById('userPoints');
+    const fila = el && el.closest('.wc-mid');
+    const pin = fila && fila.querySelector('.wc-pin');
+    if (!pin || !fila.clientWidth) return;              // tarjeta oculta
+    el.style.fontSize = '';                             // tamaño normal
+    const libre = fila.clientWidth - pin.offsetWidth - (parseFloat(getComputedStyle(fila).columnGap) || 0);
+    const ancho = el.offsetWidth;
+    if (ancho > libre) el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * libre / ancho) + 'px';
+}
+
+(function () {
+    const el = document.getElementById('userPoints');
+    const fila = el && el.closest('.wc-mid');
+    if (!fila) return;
+    new MutationObserver(ajustarPuntos).observe(el, { childList: true, characterData: true, subtree: true });
+    if (window.ResizeObserver) new ResizeObserver(ajustarPuntos).observe(fila);
+    document.fonts?.ready.then(ajustarPuntos);
+})();
+
 // ── Listener en tiempo real ────────────────────────────────
 function iniciarListenerUsuario(tarjeta) {
     // Limpiamos cualquier listener anterior para no acumular suscripciones
@@ -377,7 +398,19 @@ function adResolverDestino(b) {
 function adNormalizarLista(data) {
     if (!data) return [];
     const lista = Array.isArray(data.anuncios) ? data.anuncios : (data.titulo ? [data] : []);
-    return lista.filter(a => a && a.activa && a.imagen && a.titulo);
+    // enNovedades === false: el anuncio es solo para el modal, no va al carrusel
+    return lista.filter(a => a && a.activa && a.imagen && a.titulo && a.enNovedades !== false && !adVencido(a));
+}
+
+// Fecha de hoy (hora local) como AAAA-MM-DD
+function adHoyLocal() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+// El admin puede poner "Termina el": se muestra hasta el final de ese día
+function adVencido(a) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(a.vence || '') && adHoyLocal() > a.vence;
 }
 
 // Texto negro o blanco según qué tan claro es el color (para que el botón se lea siempre)
@@ -546,6 +579,281 @@ window._onPublicidadActualizada = function(data) {
     window.aplicarAdBanner(data);
 };
 
+// ══════════ ANUNCIOS EN MODAL (al ingresar) ══════════
+// Se configuran en el admin (pestaña ADS): cada anuncio puede ir a Novedades, a modal, o a ambos.
+const _adModalVistos = new Set();   // respaldo en memoria (también cuenta si el navegador bloquea el storage)
+let _adModalCola = [];
+let _adModalTotal = 0;
+let _adModalPos = 0;
+let _adModalCorriendo = false;
+
+function adListaModales(data) {
+    if (!data) return [];
+    const lista = Array.isArray(data.anuncios) ? data.anuncios : (data.titulo ? [data] : []);
+    return lista.filter(a => a && a.activa && a.modalActivo && a.imagen && a.titulo && !adVencido(a));
+}
+
+// Una marca por cliente + anuncio + "revisión" (el admin la cambia con "Volver a mostrar a todos")
+function adModalClave(a) {
+    const tarjeta = (typeof usuarioActual !== 'undefined' && usuarioActual && usuarioActual.tarjeta) || 'anon';
+    return 'mqb_adm_' + tarjeta + '_' + (a.id || a.titulo) + '_' + (a.modalRev || 0);
+}
+
+function adModalYaVisto(a) {
+    const k = adModalClave(a);
+    if (_adModalVistos.has(k)) return true;
+    const f = a.modalFrecuencia || 'una_vez';
+    if (f === 'siempre') return false;
+    try {
+        const v = localStorage.getItem(k);
+        if (f === 'diaria') return v === adHoyLocal();
+        return v !== null;
+    } catch (_) { return false; }
+}
+
+function adModalMarcarVisto(a) {
+    const k = adModalClave(a);
+    _adModalVistos.add(k);
+    const f = a.modalFrecuencia || 'una_vez';
+    if (f === 'siempre') return;
+    try { localStorage.setItem(k, f === 'diaria' ? adHoyLocal() : '1'); } catch (_) {}
+}
+
+// Espera a que termine el splash y a que no haya otro modal importante (Términos) abierto
+function adModalEsperarEscena() {
+    return new Promise(resolve => {
+        let intentos = 0;
+        const tick = () => {
+            const loader = document.getElementById('global-loader');
+            const splashListo = !loader || loader.classList.contains('hidden-loader') || getComputedStyle(loader).display === 'none';
+            const tyc = document.getElementById('tycOverlay');
+            const tycAbierto = !!(tyc && tyc.classList.contains('open'));
+            if (splashListo && !tycAbierto) return setTimeout(() => resolve(true), 350);
+            if (++intentos > 40) return resolve(false);   // ~8 s: mejor no mostrarlo que taparlo
+            setTimeout(tick, 200);
+        };
+        tick();
+    });
+}
+
+function adModalPintar(a) {
+    const card = document.getElementById('adModalCard');
+    if (/^#[0-9a-f]{6}$/i.test(a.color || '')) {
+        card.style.setProperty('--ad-accent', a.color);
+        card.style.setProperty('--ad-on', adTextoSobre(a.color));
+    } else {
+        card.style.removeProperty('--ad-accent');
+        card.style.removeProperty('--ad-on');
+    }
+    document.getElementById('adModalTag').textContent = a.tag || 'Novedad';
+    document.getElementById('adModalTitulo').textContent = a.titulo;
+
+    const txt = String(a.descripcion || a.subtitulo || '').trim();
+    const t = document.getElementById('adModalTexto');
+    t.textContent = txt;
+    t.hidden = !txt;
+
+    const img = document.getElementById('adModalImg');
+    img.style.display = '';
+    img.alt = a.titulo;
+    img.src = a.imagen;
+    // Fondo desenfocado detrás de la imagen
+    img.parentElement.style.setProperty('--adm-img', 'url(' + JSON.stringify(String(a.imagen)) + ')');
+    // Cada anuncio empieza desde arriba
+    card.querySelector('.adm-scroll').scrollTop = 0;
+
+    document.getElementById('adModalCount').textContent = _adModalTotal > 1 ? (_adModalPos + ' de ' + _adModalTotal) : '';
+
+    const cont = document.getElementById('adModalBtns');
+    cont.innerHTML = '';
+    (Array.isArray(a.botones) ? a.botones : []).slice(0, 2).forEach(b => {
+        const dest = adResolverDestino(b);
+        if (!dest) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ad-btn ' + (b.estilo === 'secundario' ? 'ad-btn-sec' : 'ad-btn-pri');
+        btn.textContent = b.texto;
+        btn.addEventListener('click', () => {
+            adModalCerrar(true);   // si el cliente toca un botón, no le mostramos más modales encima
+            if (dest.seccion && typeof irA === 'function') irA(dest.seccion);
+            else if (dest.url) window.open(dest.url, '_blank', 'noopener,noreferrer');
+        });
+        cont.appendChild(btn);
+    });
+    document.getElementById('adModalBtnCerrar').textContent = cont.children.length ? 'Ahora no' : 'Entendido';
+}
+
+async function adModalSiguiente() {
+    const a = _adModalCola.shift();
+    const ov = document.getElementById('adModalOverlay');
+    if (!a || !ov || typeof usuarioActual === 'undefined' || !usuarioActual) { _adModalCorriendo = false; return; }
+    _adModalPos++;
+    adModalMarcarVisto(a);
+    // Precargamos la imagen para que el modal no aparezca "vacío" (máx. 2,5 s)
+    await new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = a.imagen; setTimeout(res, 2500); });
+    adModalPintar(a);
+    ov.classList.add('open');
+    ov.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    const c = document.getElementById('adModalBtnCerrar');
+    if (c) c.focus({ preventScroll: true });
+}
+
+window.adModalCerrar = function (sinSiguiente) {
+    const ov = document.getElementById('adModalOverlay');
+    if (!ov || !ov.classList.contains('open')) return;
+    ov.classList.remove('open');
+    ov.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (sinSiguiente) _adModalCola = [];
+    setTimeout(() => {
+        if (_adModalCola.length) adModalSiguiente();
+        else _adModalCorriendo = false;
+    }, 380);
+};
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') window.adModalCerrar(); });
+
+// Se llama al ingresar (después de Términos y Condiciones). Muestra los modales pendientes uno tras otro.
+window.mostrarAnunciosModalSiCorresponde = async function () {
+    if (_adModalCorriendo || typeof usuarioActual === 'undefined' || !usuarioActual) return;
+    _adModalCorriendo = true;
+    try {
+        const data = await getAdConfig();
+        const pendientes = adListaModales(data).filter(a => !adModalYaVisto(a));
+        if (!pendientes.length) { _adModalCorriendo = false; return; }
+        const listo = await adModalEsperarEscena();
+        if (!listo || !usuarioActual) { _adModalCorriendo = false; return; }
+        _adModalCola = pendientes;
+        _adModalTotal = pendientes.length;
+        _adModalPos = 0;
+        adModalSiguiente();
+    } catch (e) {
+        console.warn('[Anuncios modal]', e);
+        _adModalCorriendo = false;
+    }
+};
+
+// ══════════ INGRESO CON BIOMETRÍA ══════════
+// Usa el desbloqueo que ya tenga el celular (huella, rostro, PIN o patrón) mediante WebAuthn.
+// Es un bloqueo en ESTE dispositivo sobre el PIN guardado: no hay verificación en servidor.
+const BIO_KEY = 'mqb_bio';   // { id: credencial en base64, tarjeta }
+
+function bioLeer() {
+    try {
+        const d = JSON.parse(localStorage.getItem(BIO_KEY));
+        return d && d.id && d.tarjeta ? d : null;
+    } catch (_) { return null; }
+}
+
+async function bioDisponible() {
+    try {
+        return !!window.PublicKeyCredential &&
+            await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    } catch (_) { return false; }
+}
+
+const bioAzar = () => crypto.getRandomValues(new Uint8Array(32));
+
+// Muestra u oculta el botón del login, la invitación y la fila de "Cuenta"
+async function bioPintar() {
+    const datos = bioLeer();
+    const disponible = await bioDisponible();
+    const tarjeta = usuarioActual && usuarioActual.tarjeta;
+    const activa = !!(datos && datos.tarjeta === tarjeta);
+
+    const btnLogin = document.getElementById('bioLoginBtn');
+    if (btnLogin) btnLogin.hidden = !(datos && localStorage.getItem('puntos_user_pin'));
+
+    const fila = document.getElementById('bioMenu');
+    if (fila) {
+        fila.hidden = !(tarjeta && (disponible || activa));
+        document.getElementById('bioMenuTitulo').textContent = activa ? 'Desactivar biometría' : 'Activar biometría';
+        document.getElementById('bioMenuSub').textContent = activa
+            ? 'Activada en este celular'
+            : 'Ingresá con huella, rostro o el bloqueo del celular';
+    }
+
+    const invita = document.getElementById('bioInvita');
+    if (invita) invita.hidden = !(tarjeta && disponible && !activa && !localStorage.getItem('mqb_bio_no_' + tarjeta));
+}
+
+async function bioActivar() {
+    const tarjeta = usuarioActual.tarjeta;
+    const msg = document.getElementById('bioInvitaMsg');
+    try {
+        const cred = await navigator.credentials.create({ publicKey: {
+            challenge: bioAzar(),
+            rp: { name: 'Más que Burgers' },
+            user: {
+                id: new TextEncoder().encode('mqb-' + tarjeta),
+                name: usuarioActual.nombre || tarjeta,
+                displayName: usuarioActual.nombre || tarjeta,
+            },
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+            timeout: 60000,
+        } });
+        const id = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        localStorage.setItem(BIO_KEY, JSON.stringify({ id, tarjeta }));
+        if (msg) msg.textContent = '';
+    } catch (e) {
+        console.warn('[Biometría] No se activó:', e.name, e.message);
+        const texto = 'No se pudo activar. Probá de nuevo.';
+        if (msg) msg.textContent = texto;
+        const sub = document.getElementById('bioMenuSub');
+        if (sub) sub.textContent = texto;
+        return;
+    }
+    bioPintar();
+}
+
+function bioAlternar() {
+    const datos = bioLeer();
+    if (datos && datos.tarjeta === usuarioActual.tarjeta) {
+        localStorage.removeItem(BIO_KEY);
+        bioPintar();
+    } else {
+        bioActivar();
+    }
+}
+
+function bioDescartar() {
+    localStorage.setItem('mqb_bio_no_' + usuarioActual.tarjeta, '1');
+    bioPintar();
+}
+
+async function bioIngresar() {
+    const datos = bioLeer();
+    const pin = localStorage.getItem('puntos_user_pin');
+    if (!datos || !pin) return;
+    const btn = document.getElementById('bioLoginBtn');
+    btn.disabled = true;
+    try {
+        // Primero la verificación: el navegador exige que salga directo del toque
+        await navigator.credentials.get({ publicKey: {
+            challenge: bioAzar(),
+            allowCredentials: [{ type: 'public-key', transports: ['internal'], id: Uint8Array.from(atob(datos.id), c => c.charCodeAt(0)) }],
+            userVerification: 'required',
+            timeout: 60000,
+        } });
+    } catch (e) {
+        console.warn('[Biometría]', e.name, e.message);
+        showInlineMessage('No pudimos verificarte. Ingresá con tu PIN.', 'warn');
+        btn.disabled = false;
+        return;
+    }
+    try {
+        await _dbListo;
+        await iniciarConPin(pin);
+        if (usuarioActual && typeof irA === 'function') irA('inicio');
+    } catch (e) {
+        console.error('[Biometría]', e);
+        showInlineMessage('No pudimos conectar. Probá de nuevo.', 'error');
+    }
+    btn.disabled = false;
+}
+
 // Al cargar la página iniciamos base de datos y sesión
 let _dbListo = Promise.resolve();
 
@@ -555,7 +863,10 @@ window.onload = async () => {
     const pinGuardado = localStorage.getItem('puntos_user_pin');
 
     // Sin sesión que verificar → login directo, sin esperar a la base
-    if (!pinUrl && !pinGuardado) hideLoader({ instant: true });
+    // Con biometría activada no entramos solos: queda la pantalla de ingreso
+    const bloqueado = !pinUrl && !!pinGuardado && !!bioLeer();
+    if ((!pinUrl && !pinGuardado) || bloqueado) hideLoader({ instant: true });
+    bioPintar();
 
     _dbListo = (async () => {
         await initDB();
@@ -582,7 +893,7 @@ window.onload = async () => {
             // Limpiar la URL para que el PIN no quede visible en la barra ni en el historial
             window.history.replaceState({}, '', window.location.pathname);
             await iniciarConPin(pinUrl);
-        } else if (pinGuardado) {
+        } else if (pinGuardado && !bloqueado) {
             // Flujo normal: había un PIN guardado de una sesión anterior
             await iniciarConPin(pinGuardado);
         }
@@ -638,11 +949,14 @@ async function iniciarConPin(pin) {
         usuarioActual = user;
         // Guardamos el PIN en la memoria del navegador para no pedirlo de nuevo
         localStorage.setItem('puntos_user_pin', pin);
+        // La biometría es de una sola cuenta: si entra otra, se quita
+        if (bioLeer() && bioLeer().tarjeta !== user.tarjeta) localStorage.removeItem(BIO_KEY);
         
         document.getElementById("loginSection").classList.add("hidden");
         document.getElementById("appSection").classList.remove("hidden");
         
         renderAll();
+        bioPintar();
 
         // Arrancamos el listener en tiempo real DESPUÉS de renderizar la UI
         _puntosAnteriores = user.puntos ?? 0;
