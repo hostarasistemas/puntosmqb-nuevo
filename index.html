@@ -2220,6 +2220,12 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
         }
     }
     :root[data-theme="light"] #mqbInstallBanner { box-shadow: 0 18px 45px rgba(0, 0, 0, 0.16); }
+    /* En el login no hay barra inferior: el aviso de instalar va más abajo */
+    @media (max-width: 1023.98px) {
+        body:has(#appSection.hidden) #mqbInstallBanner {
+            bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        }
+    }
 
     .mqb-inst-top { display: flex; align-items: center; gap: 12px; }
     .mqb-inst-icon {
