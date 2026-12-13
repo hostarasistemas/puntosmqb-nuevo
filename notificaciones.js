@@ -4,19 +4,6 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
 (function () {
   const soportado = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
     && firebase.messaging && firebase.messaging.isSupported();
-  // Diagnóstico temporal: muestra en pantalla qué pasa con el registro
-  function estado(msg) {
-    let e = document.getElementById('push-estado');
-    if (!e) {
-      e = document.createElement('div');
-      e.id = 'push-estado';
-      e.style.cssText = 'position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:99999;background:#111115;color:#fff;border:1px solid #ffd25a;border-radius:12px;padding:10px;font-size:12px;word-break:break-word';
-      e.onclick = () => e.remove();
-      document.body.appendChild(e);
-    }
-    e.textContent = 'Avisos: ' + msg;
-  }
-  estado(soportado ? 'permiso ' + Notification.permission + ', esperando sesión' : 'este navegador no los soporta');
   if (!soportado) return; // En iPhone solo existe con la app agregada a la pantalla de inicio
 
   let registradoPara = null;
@@ -24,19 +11,20 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
   const tarjetaActual = () => (typeof usuarioActual !== 'undefined' && usuarioActual) ? usuarioActual.tarjeta : null;
 
   async function registrar(tarjeta) {
-    estado('registrando…');
     const reg = await navigator.serviceWorker.ready;
-    const messaging = firebase.messaging();
-    const opciones = { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg };
-    let token = await messaging.getToken(opciones);
-    // Una sola vez: descarta un token viejo que haya quedado guardado en el celular
-    if (!localStorage.getItem('push_token_v2')) {
-      await messaging.deleteToken();
-      token = await messaging.getToken(opciones);
-      localStorage.setItem('push_token_v2', '1');
-    }
+    const token = await firebase.messaging().getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
     await db.collection('push_tokens').doc(token).set({ tarjeta, actualizado: new Date().toISOString() });
-    estado('celular registrado ✓ (tocá para cerrar)');
+  }
+
+  function agradecer() {
+    const caja = document.createElement('div');
+    caja.setAttribute('role', 'status');
+    caja.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));max-width:420px;margin:auto;z-index:9999;background:#111115;color:#fff;border-radius:22px;padding:18px;text-align:center;font-family:Poppins,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5)';
+    caja.innerHTML = '<b style="font-size:16px;color:#ffd25a">¡Gracias por activar los avisos! 🍔</b>'
+      + '<p style="font-size:13px;color:#b5b5bf;margin:6px 0 0">Vas a enterarte primero de las ofertas y novedades.</p>';
+    caja.onclick = () => caja.remove();
+    document.body.appendChild(caja);
+    setTimeout(() => caja.remove(), 6000);
   }
 
   function mostrarInvitacion(tarjeta) {
@@ -57,7 +45,7 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
       pidiendo = false;
       if (permiso !== 'granted') { sessionStorage.setItem('push_luego', '1'); return; }
       registradoPara = tarjeta;
-      registrar(tarjeta).catch(e => { registradoPara = null; estado('ERROR ' + (e.code || '') + ' ' + e.message); });
+      registrar(tarjeta).then(agradecer).catch(e => { registradoPara = null; console.error('No se pudo registrar para avisos:', e); });
     };
   }
 
@@ -68,7 +56,7 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
     document.getElementById('push-invita')?.remove();
     if (Notification.permission === 'granted' && registradoPara !== t) {
       registradoPara = t;
-      registrar(t).catch(e => { registradoPara = null; estado('ERROR ' + (e.code || '') + ' ' + e.message); });
+      registrar(t).catch(e => { console.error('No se pudo registrar para avisos:', e); });
     }
   }, 3000);
 })();
