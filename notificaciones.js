@@ -16,17 +16,6 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
     await db.collection('push_tokens').doc(token).set({ tarjeta, actualizado: new Date().toISOString() });
   }
 
-  function agradecer() {
-    const caja = document.createElement('div');
-    caja.setAttribute('role', 'status');
-    caja.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));max-width:420px;margin:auto;z-index:9999;background:#111115;color:#fff;border-radius:22px;padding:18px;text-align:center;font-family:Poppins,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5)';
-    caja.innerHTML = '<b style="font-size:16px;color:#ffd25a">¡Gracias por activar los avisos! 🍔</b>'
-      + '<p style="font-size:13px;color:#b5b5bf;margin:6px 0 0">Vas a enterarte primero de las ofertas y novedades.</p>';
-    caja.onclick = () => caja.remove();
-    document.body.appendChild(caja);
-    setTimeout(() => caja.remove(), 6000);
-  }
-
   // ── Banner para activar las notificaciones ──
   const NOTIF_DISMISS_KEY = 'mqb_notif_banner_dismissed_at';
   const NOTIF_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 días
@@ -83,7 +72,89 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
     display: flex;
     align-items: center;
     justify-content: center;
-}</style>`);
+}
+
+/* Píldora superior de agradecimiento */
+.mqb-gracias-pill {
+    position: fixed;
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    left: 14px;
+    right: 14px;
+    z-index: 99990;
+    margin: 0 auto;
+    max-width: 390px;
+    overflow: hidden;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 13px 15px 15px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .46);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-22px) scale(.96);
+    transition: opacity .26s ease, transform .38s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .38s;
+}
+.mqb-gracias-pill.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: all;
+    transform: translateY(0) scale(1);
+    transition-delay: 0s;
+}
+:root[data-theme="light"] .mqb-gracias-pill {
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .14);
+}
+.mqb-gracias-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    background: var(--accent-tint);
+    color: var(--accent-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mqb-gracias-body {
+    min-width: 0;
+    flex: 1;
+}
+.mqb-gracias-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.mqb-gracias-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    opacity: .76;
+    line-height: 1.35;
+}
+.mqb-gracias-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(0);
+}
+.mqb-gracias-pill.open .mqb-gracias-bar {
+    animation: mqbGraciasProgress 4s linear forwards;
+}
+@keyframes mqbGraciasProgress {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+</style>`);
   document.body.insertAdjacentHTML('beforeend', `<aside id="mqbNotifBanner" aria-live="polite">
     <div class="mqb-inst-top">
         <div class="mqb-notif-ico" aria-hidden="true">
@@ -110,18 +181,56 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
             <span>Activar avisos</span>
         </button>
     </div>
-</aside>`);
+</aside>
+
+<div id="mqbGraciasHud" class="mqb-gracias-pill" role="status" aria-live="polite">
+    <div class="mqb-gracias-ico" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+    </div>
+    <div class="mqb-gracias-body">
+        <p class="mqb-gracias-title">¡Gracias! Avisos activados</p>
+        <p class="mqb-gracias-sub">Ya te vamos a contar cuando salgan promos y novedades.</p>
+    </div>
+    <span class="mqb-gracias-bar" aria-hidden="true"></span>
+</div>`);
   const banner = document.getElementById('mqbNotifBanner');
+
+  let graciasHudTimer = null;
+  const hud = document.getElementById('mqbGraciasHud');
+
+  function mostrarGraciasHud(duracionMs = 4000) {
+    clearTimeout(graciasHudTimer);
+    hud.classList.remove('open');
+    void hud.offsetWidth; // reinicia la barra de progreso de 4s
+    hud.classList.add('open');
+    graciasHudTimer = setTimeout(cerrarGraciasHud, duracionMs);
+  }
+
+  function cerrarGraciasHud() {
+    clearTimeout(graciasHudTimer);
+    hud.classList.remove('open');
+  }
+  hud.addEventListener('click', cerrarGraciasHud);
 
   function descartadoHacePoco() {
     const ultimo = Number(localStorage.getItem(NOTIF_DISMISS_KEY) || 0);
     return ultimo && (Date.now() - ultimo) < NOTIF_COOLDOWN_MS;
   }
 
+  // El aviso de actualización tiene prioridad
+  const hojaUpdate = document.getElementById('mqbUpdateSheet');
+  const actualizando = () => !!hojaUpdate && hojaUpdate.classList.contains('active');
+  if (hojaUpdate) {
+    new MutationObserver(() => { if (actualizando()) banner.classList.remove('open'); })
+      .observe(hojaUpdate, { attributes: true, attributeFilter: ['class'] });
+  }
+
   function abrirBannerNotif() {
     // No se superpone con el banner de instalar la app
     const instalar = document.getElementById('mqbInstallBanner');
-    if (descartadoHacePoco() || (instalar && instalar.classList.contains('open'))) return;
+    if (actualizando() || descartadoHacePoco() || (instalar && instalar.classList.contains('open'))) return;
     banner.classList.add('open');
   }
 
@@ -141,7 +250,7 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
       if (permiso === 'granted' && tarjeta) {
         registradoPara = tarjeta;
         await registrar(tarjeta);
-        agradecer();
+        mostrarGraciasHud(4000);
       } else if (permiso === 'default') {
         localStorage.setItem(NOTIF_DISMISS_KEY, String(Date.now()));
       }
