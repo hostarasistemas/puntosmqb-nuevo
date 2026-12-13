@@ -1,6 +1,6 @@
 // sw.js — Service Worker para Más que Burgers Puntos
 // Cambiá este número cada vez que subas cambios: así aparece el aviso de actualización
-const CACHE_NAME = 'mqb-puntos-v3.1';
+const CACHE_NAME = 'mqb-puntos-v3.2';
 
 const BASE = self.location.href.replace('/sw.js', '');
 
@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
   `${BASE}/app.js`,
   `${BASE}/db.js`,
   `${BASE}/splash.js`,
+  `${BASE}/notificaciones.js`,
   `${BASE}/manifest.json`,
   `${BASE}/tailwind.css`
 ];
@@ -88,5 +89,22 @@ self.addEventListener('fetch', event => {
         });
       });
     })
+  );
+});
+
+// ── Notificaciones push ─────────────────────────────────────
+self.addEventListener('push', event => {
+  const d = (event.data && event.data.json().data) || {};
+  event.waitUntil(self.registration.showNotification(d.titulo || 'Más que Burgers', {
+    body: d.texto || '',
+    icon: "https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public"
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(abiertas =>
+      abiertas.length ? abiertas[0].focus() : clients.openWindow(`${BASE}/`))
   );
 });
