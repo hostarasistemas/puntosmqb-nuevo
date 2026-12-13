@@ -2225,6 +2225,11 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
         body:has(#appSection.hidden) #mqbInstallBanner {
             bottom: calc(14px + env(safe-area-inset-bottom, 0px));
         }
+        /* Con el aviso abierto, el contenido del login sube para que no quede tapado */
+        body:has(#appSection.hidden):has(#mqbInstallBanner.open) #loginSection {
+            padding-bottom: calc(188px + env(safe-area-inset-bottom, 0px));
+        }
+        #loginSection { transition: padding-bottom .3s ease; }
     }
 
     .mqb-inst-top { display: flex; align-items: center; gap: 12px; }
