@@ -4,15 +4,38 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
 (function () {
   const soportado = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
     && firebase.messaging && firebase.messaging.isSupported();
+  // Diagnóstico temporal: muestra en pantalla qué pasa con el registro
+  function estado(msg) {
+    let e = document.getElementById('push-estado');
+    if (!e) {
+      e = document.createElement('div');
+      e.id = 'push-estado';
+      e.style.cssText = 'position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:99999;background:#111115;color:#fff;border:1px solid #ffd25a;border-radius:12px;padding:10px;font-size:12px;word-break:break-word';
+      e.onclick = () => e.remove();
+      document.body.appendChild(e);
+    }
+    e.textContent = 'Avisos: ' + msg;
+  }
+  estado(soportado ? 'permiso ' + Notification.permission + ', esperando sesión' : 'este navegador no los soporta');
   if (!soportado) return; // En iPhone solo existe con la app agregada a la pantalla de inicio
 
   let registradoPara = null;
   const tarjetaActual = () => (typeof usuarioActual !== 'undefined' && usuarioActual) ? usuarioActual.tarjeta : null;
 
   async function registrar(tarjeta) {
+    estado('registrando…');
     const reg = await navigator.serviceWorker.ready;
-    const token = await firebase.messaging().getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+    const messaging = firebase.messaging();
+    const opciones = { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg };
+    let token = await messaging.getToken(opciones);
+    // Una sola vez: descarta un token viejo que haya quedado guardado en el celular
+    if (!localStorage.getItem('push_token_v2')) {
+      await messaging.deleteToken();
+      token = await messaging.getToken(opciones);
+      localStorage.setItem('push_token_v2', '1');
+    }
     await db.collection('push_tokens').doc(token).set({ tarjeta, actualizado: new Date().toISOString() });
+    estado('celular registrado ✓ (tocá para cerrar)');
   }
 
   function mostrarInvitacion(tarjeta) {
@@ -29,7 +52,8 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
     caja.querySelector('#push-si').onclick = async () => {
       caja.remove();
       if (await Notification.requestPermission() !== 'granted') return;
-      registrar(tarjeta).catch(e => console.error('No se pudo activar:', e));
+      registradoPara = tarjeta;
+      registrar(tarjeta).catch(e => { registradoPara = null; estado('ERROR ' + (e.code || '') + ' ' + e.message); });
     };
   }
 
@@ -39,7 +63,7 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
     if (Notification.permission === 'default') mostrarInvitacion(t);
     else if (Notification.permission === 'granted' && registradoPara !== t) {
       registradoPara = t;
-      registrar(t).catch(e => { registradoPara = null; console.error(e); });
+      registrar(t).catch(e => { registradoPara = null; estado('ERROR ' + (e.code || '') + ' ' + e.message); });
     }
   }, 3000);
 })();
