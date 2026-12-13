@@ -2058,6 +2058,8 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 .bio-botones button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .bio-si { background: var(--accent); color: #111; }
 .bio-no { background: var(--surface-2); color: var(--text); }
+/* "Ingresar" apagado hasta completar el PIN (mientras carga conserva su color) */
+html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !important; color: var(--muted) !important; box-shadow: none !important; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -2386,7 +2388,7 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 
             <div id="loginMessage" class="hidden w-full p-3 rounded-xl border text-xs font-bold text-center transition-all"></div>
 
-            <button id="loginBtn" onclick="login()"
+            <button id="loginBtn" onclick="login()" disabled
                     class="w-full bg-blue-700 hover:bg-blue-600 p-4 rounded-2xl font-bold text-sm shadow-xl shadow-blue-900/20 uppercase tracking-widest transition-all active:scale-95 flex items-center justify-center gap-3 group">
                 <span id="loginBtnText">Ingresar</span>
                 <svg id="loginBtnArrow" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
