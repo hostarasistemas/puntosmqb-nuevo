@@ -797,6 +797,20 @@ async function bioPintar() {
     if (invita) invita.hidden = !(tarjeta && disponible && !activa && !localStorage.getItem('mqb_bio_no_' + tarjeta));
 }
 
+// Confirmación visible al activar o desactivar
+let _bioToastTimer = null;
+function bioAviso(titulo, detalle) {
+    const t = document.getElementById('bioToast');
+    if (!t) return;
+    document.getElementById('bioToastTitulo').textContent = titulo;
+    document.getElementById('bioToastSub').textContent = detalle;
+    clearTimeout(_bioToastTimer);
+    t.classList.remove('show');
+    void t.offsetWidth;            // reinicia la animación del check
+    t.classList.add('show');
+    _bioToastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+}
+
 async function bioActivar() {
     const tarjeta = usuarioActual.tarjeta;
     const msg = document.getElementById('bioInvitaMsg');
@@ -816,6 +830,7 @@ async function bioActivar() {
         const id = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
         localStorage.setItem(BIO_KEY, JSON.stringify({ id, tarjeta }));
         if (msg) msg.textContent = '';
+        bioAviso('Biometría activada', 'La próxima vez entrás sin escribir el PIN.');
     } catch (e) {
         console.warn('[Biometría] No se activó:', e.name, e.message);
         const texto = 'No se pudo activar. Probá de nuevo.';
@@ -832,6 +847,7 @@ function bioAlternar() {
     if (datos && datos.tarjeta === usuarioActual.tarjeta) {
         localStorage.removeItem(BIO_KEY);
         bioPintar();
+        bioAviso('Biometría desactivada', 'Vas a entrar como antes.');
     } else {
         bioActivar();
     }
