@@ -1,6 +1,6 @@
 // sw.js — Service Worker para Más que Burgers Puntos
 // Cambiá este número cada vez que subas cambios: así aparece el aviso de actualización
-const CACHE_NAME = 'mqb-puntos-v2.6.99';
+const CACHE_NAME = 'mqb-puntos-v3.1';
 
 const BASE = self.location.href.replace('/sw.js', '');
 
@@ -14,21 +14,32 @@ const STATIC_ASSETS = [
   `${BASE}/tailwind.css`
 ];
 
+// Baja todos los archivos salteando cualquier caché (el ?_= evita copias viejas del hosting)
+async function descargarTodo() {
+  const respuestas = await Promise.all(STATIC_ASSETS.map(async url => {
+    const r = await fetch(`${url}?_=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok && r.status !== 404) throw new Error(`${url} ${r.status}`);
+    return [url, r];
+  }));
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(respuestas.filter(([, r]) => r.ok).map(([url, r]) => cache.put(url, r)));
+}
+
 self.addEventListener('install', event => {
   // Sin skipWaiting acá: la versión nueva espera a que el usuario toque "Actualizar ahora"
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => {
-        // 2. CAMBIAMOS addAll por map y catch para que no se rompa todo si falla un archivo
-        return Promise.allSettled(
-            STATIC_ASSETS.map(url => cache.add(new Request(url, { cache: 'reload' })).catch(err => console.warn(`No se pudo cachear: ${url}`)))
-        );
-      })
-  );
+  event.waitUntil(descargarTodo().catch(err => console.warn('No se pudo cachear:', err)));
 });
 
 self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  const tipo = event.data && event.data.type;
+  if (tipo === 'SKIP_WAITING') self.skipWaiting();
+  if (tipo === 'REFRESCAR') {
+    event.waitUntil(
+      descargarTodo()
+        .then(() => event.ports[0].postMessage({ ok: true }))
+        .catch(() => event.ports[0].postMessage({ ok: false }))
+    );
+  }
 });
 
 self.addEventListener('activate', event => {
