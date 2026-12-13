@@ -787,10 +787,10 @@ async function bioPintar() {
     const fila = document.getElementById('bioMenu');
     if (fila) {
         fila.hidden = !(tarjeta && (disponible || activa));
-        document.getElementById('bioMenuTitulo').textContent = activa ? 'Desactivar biometría' : 'Activar biometría';
+        fila.setAttribute('aria-checked', String(activa));   // mueve el interruptor
         document.getElementById('bioMenuSub').textContent = activa
-            ? 'Activada en este celular'
-            : 'Ingresá con huella, rostro o el bloqueo del celular';
+            ? 'Activado en este celular'
+            : 'Con huella, rostro o bloqueo del celular';
     }
 
     const invita = document.getElementById('bioInvita');
