@@ -342,7 +342,7 @@ function setLoginLoading(loading) {
     const arrow   = document.getElementById('loginBtnArrow');
     const spinner = document.getElementById('loginBtnSpinner');
     if (!btn) return;
-    btn.disabled = loading;
+    btn.disabled = loading || !pinCompleto();
     btn.classList.toggle('opacity-60', loading);
     btn.classList.toggle('cursor-not-allowed', loading);
     text?.classList.toggle('hidden', loading);
@@ -351,6 +351,19 @@ function setLoginLoading(loading) {
     if (loading) text.textContent = '';
     else text.textContent = 'Ingresar';
 }
+
+// ── El botón "Ingresar" se habilita recién con el PIN completo ──
+function pinCompleto() {
+    const input = document.getElementById('tarjetaInput');
+    return !!input && input.value.trim().length === 4;
+}
+function actualizarBotonLogin() {
+    const btn = document.getElementById('loginBtn');
+    if (btn) btn.disabled = !pinCompleto();
+}
+document.getElementById('tarjetaInput')?.addEventListener('input', actualizarBotonLogin);
+window.addEventListener('pageshow', actualizarBotonLogin);   // el navegador puede restaurar lo escrito
+actualizarBotonLogin();
 
 // Configuración de premios — se carga dinámicamente desde Firebase
 // (colección "productos" con canjeable: true)
@@ -895,6 +908,7 @@ window.onload = async () => {
             // Autocompletar el input para que el usuario lo vea si algo falla
             const inputTarjeta = document.getElementById('tarjetaInput');
             if (inputTarjeta) inputTarjeta.value = pinUrl;
+            actualizarBotonLogin();
             // Limpiar la URL para que el PIN no quede visible en la barra ni en el historial
             window.history.replaceState({}, '', window.location.pathname);
             await iniciarConPin(pinUrl);
@@ -917,7 +931,7 @@ window.onload = async () => {
 async function login() {
     // Tomamos el PIN del input
     const pin = document.getElementById("tarjetaInput").value.trim();
-    if (pin.length === 0) return;
+    if (!pinCompleto()) return;
 
     if (!navigator.onLine) {
         showInlineMessage("Sin conexión. Revisá tu WiFi o datos móviles.", "warn");
