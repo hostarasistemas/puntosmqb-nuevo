@@ -823,7 +823,8 @@ function bioDescartar() {
     bioPintar();
 }
 
-async function bioIngresar() {
+// automatico = se lanzó solo al abrir la app, sin que el cliente toque el botón
+async function bioIngresar(automatico) {
     const datos = bioLeer();
     const pin = localStorage.getItem('puntos_user_pin');
     if (!datos || !pin) return;
@@ -839,7 +840,8 @@ async function bioIngresar() {
         } });
     } catch (e) {
         console.warn('[Biometría]', e.name, e.message);
-        showInlineMessage('No pudimos verificarte. Ingresá con tu PIN.', 'warn');
+        // Si se lanzó solo y se canceló (o el navegador exige un toque), queda el botón sin avisos
+        if (!automatico) showInlineMessage('No pudimos verificarte. Ingresá con tu PIN.', 'warn');
         btn.disabled = false;
         return;
     }
@@ -863,8 +865,9 @@ window.onload = async () => {
     const pinGuardado = localStorage.getItem('puntos_user_pin');
 
     // Sin sesión que verificar → login directo, sin esperar a la base
-    // Con biometría activada no entramos solos: queda la pantalla de ingreso
-    const bloqueado = !pinUrl && !!pinGuardado && !!bioLeer();
+    // Con biometría activada se pide al ABRIR la app. Al actualizar la página la sesión sigue
+    // (sessionStorage se mantiene al recargar y se borra al cerrar la pestaña o la app)
+    const bloqueado = !pinUrl && !!pinGuardado && !!bioLeer() && !sessionStorage.getItem('mqb_sesion');
     if ((!pinUrl && !pinGuardado) || bloqueado) hideLoader({ instant: true });
     bioPintar();
 
@@ -881,6 +884,8 @@ window.onload = async () => {
             .filter(p => p.aparece === 'canje' || p.aparece === 'ambos' || (p.aparece === undefined && p.canjeable !== false))
             .sort((a, b) => (a.puntosCanje ?? a.puntos ?? 0) - (b.puntosCanje ?? b.puntos ?? 0));
     })();
+
+    if (bloqueado) bioIngresar(true);   // pide la huella/rostro directamente
 
     try {
         await _dbListo;
@@ -949,6 +954,7 @@ async function iniciarConPin(pin) {
         usuarioActual = user;
         // Guardamos el PIN en la memoria del navegador para no pedirlo de nuevo
         localStorage.setItem('puntos_user_pin', pin);
+        sessionStorage.setItem('mqb_sesion', '1');
         // La biometría es de una sola cuenta: si entra otra, se quita
         if (bioLeer() && bioLeer().tarjeta !== user.tarjeta) localStorage.removeItem(BIO_KEY);
         
@@ -1008,6 +1014,7 @@ function logout() {
 
     // Borramos el PIN de la memoria al salir
     localStorage.removeItem('puntos_user_pin');
+    sessionStorage.removeItem('mqb_sesion');
     // Limpiamos el #hash para que la próxima cuenta arranque siempre en Inicio
     history.replaceState(null, '', location.pathname + location.search);
     // El iris del splash se abre sobre la pantalla y recién ahí recargamos
