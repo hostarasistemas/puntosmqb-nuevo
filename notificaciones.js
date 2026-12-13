@@ -20,6 +20,7 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
   if (!soportado) return; // En iPhone solo existe con la app agregada a la pantalla de inicio
 
   let registradoPara = null;
+  let pidiendo = false;
   const tarjetaActual = () => (typeof usuarioActual !== 'undefined' && usuarioActual) ? usuarioActual.tarjeta : null;
 
   async function registrar(tarjeta) {
@@ -51,7 +52,10 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
     caja.querySelector('#push-no').onclick = () => { sessionStorage.setItem('push_luego', '1'); caja.remove(); };
     caja.querySelector('#push-si').onclick = async () => {
       caja.remove();
-      if (await Notification.requestPermission() !== 'granted') return;
+      pidiendo = true;
+      const permiso = await Notification.requestPermission();
+      pidiendo = false;
+      if (permiso !== 'granted') { sessionStorage.setItem('push_luego', '1'); return; }
       registradoPara = tarjeta;
       registrar(tarjeta).catch(e => { registradoPara = null; estado('ERROR ' + (e.code || '') + ' ' + e.message); });
     };
@@ -60,8 +64,9 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
   setInterval(() => {
     const t = tarjetaActual();
     if (!t) { document.getElementById('push-invita')?.remove(); return; }
-    if (Notification.permission === 'default') mostrarInvitacion(t);
-    else if (Notification.permission === 'granted' && registradoPara !== t) {
+    if (Notification.permission === 'default') { if (!pidiendo) mostrarInvitacion(t); return; }
+    document.getElementById('push-invita')?.remove();
+    if (Notification.permission === 'granted' && registradoPara !== t) {
       registradoPara = t;
       registrar(t).catch(e => { registradoPara = null; estado('ERROR ' + (e.code || '') + ' ' + e.message); });
     }
