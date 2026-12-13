@@ -675,6 +675,13 @@ function adModalPintar(a) {
     // Cada anuncio empieza desde arriba
     card.querySelector('.adm-scroll').scrollTop = 0;
 
+    const stickerEl = document.getElementById('adModalSticker');
+    if (stickerEl) {
+        const stickerTxt = String(a.sticker || a.badge || '').trim();
+        stickerEl.textContent = stickerTxt;
+        stickerEl.hidden = !stickerTxt;
+    }
+
     document.getElementById('adModalCount').textContent = _adModalTotal > 1 ? (_adModalPos + ' de ' + _adModalTotal) : '';
 
     const cont = document.getElementById('adModalBtns');
@@ -693,7 +700,6 @@ function adModalPintar(a) {
         });
         cont.appendChild(btn);
     });
-    document.getElementById('adModalBtnCerrar').textContent = cont.children.length ? 'Ahora no' : 'Entendido';
 }
 
 async function adModalSiguiente() {
@@ -869,6 +875,9 @@ async function bioIngresar(automatico) {
     btn.disabled = false;
 }
 
+// Al actualizar, que el navegador no recupere la posición de scroll anterior
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
 // Al cargar la página iniciamos base de datos y sesión
 let _dbListo = Promise.resolve();
 
@@ -976,6 +985,10 @@ async function iniciarConPin(pin) {
         document.getElementById("appSection").classList.remove("hidden");
         
         renderAll();
+        // La app arranca arriba: cerramos el teclado y descartamos el scroll que traía el login
+        document.activeElement?.blur();
+        window.scrollTo(0, 0);
+        requestAnimationFrame(() => window.scrollTo(0, 0));
         bioPintar();
 
         // Arrancamos el listener en tiempo real DESPUÉS de renderizar la UI
