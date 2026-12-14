@@ -271,7 +271,7 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
 </aside>
 
 <div id="mqbGraciasHud" class="mqb-gracias-pill" role="status" aria-live="polite">
-    <div class="mqb-gracias-ico" aria-hidden="true">
+    <div class="mqb-gracias-ico" id="mqbGraciasIco" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"/>
         </svg>
@@ -287,10 +287,14 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
   let graciasHudTimer = null;
   const hud = document.getElementById('mqbGraciasHud');
 
-  const TXT_ACTIVADO = { titulo: '¡Gracias! Avisos activados', sub: 'Ya te vamos a contar cuando salgan promos y novedades.' };
-  const TXT_DESACTIVADO = { titulo: 'Avisos desactivados', sub: 'Ya no te vamos a enviar promos ni novedades. Podés volver a activarlos cuando quieras.' };
+  const SVG_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">';
+  const ICO_CHECK = SVG_OPEN + '<polyline points="20 6 9 17 4 12"/></svg>';
+  const ICO_X = SVG_OPEN + '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  const TXT_ACTIVADO = { icono: ICO_CHECK, titulo: '¡Gracias! Avisos activados', sub: 'Ya te vamos a contar cuando salgan promos y novedades.' };
+  const TXT_DESACTIVADO = { icono: ICO_X, titulo: 'Avisos desactivados', sub: 'Ya no te vamos a enviar promos ni novedades. Podés volver a activarlos cuando quieras.' };
 
   function mostrarGraciasHud(duracionMs = 4000, txt = TXT_ACTIVADO) {
+    document.getElementById('mqbGraciasIco').innerHTML = txt.icono;
     document.getElementById('mqbGraciasTitle').textContent = txt.titulo;
     document.getElementById('mqbGraciasSub').textContent = txt.sub;
     clearTimeout(graciasHudTimer);
