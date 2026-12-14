@@ -883,11 +883,23 @@ async function bioIngresar(automatico) {
         btn.disabled = false;
         return;
     }
+    const login = document.getElementById('loginSection');
+    const app = document.getElementById('appSection');
+    const volverAlLogin = () => {
+        cancelarIngresoSuave();
+        app.classList.add('hidden');
+        login.classList.remove('hidden');
+    };
+    iniciarIngresoSuave(localStorage.getItem('mqb_ultimo_nombre') || '');
+    login.classList.add('hidden');
+    app.classList.remove('hidden');
+    if (typeof irA === 'function') irA('inicio');
     try {
         await _dbListo;
         await iniciarConPin(pin);
-        if (usuarioActual && typeof irA === 'function') irA('inicio');
+        if (!usuarioActual) volverAlLogin();
     } catch (e) {
+        if (!usuarioActual) volverAlLogin();
         console.error('[Biometría]', e);
         showInlineMessage('No pudimos conectar. Probá de nuevo.', 'error');
     }
@@ -976,13 +988,13 @@ async function login() {
         showInlineMessage("No pudimos conectar. Probá de nuevo.", "error");
         return;
     }
-    await iniciarConPin(pin);
+    await iniciarConPin(pin, true);
     setLoginLoading(false);
     // Ingreso manual: siempre arrancamos en Inicio
     if (usuarioActual && typeof irA === 'function') irA('inicio');
 }
 
-async function iniciarConPin(pin) {
+async function iniciarConPin(pin, conOverlay) {
     // Usamos la nueva función para ir a buscar al usuario por su PIN
     const user = await getUsuarioByPin(pin);
 
@@ -994,6 +1006,7 @@ async function iniciarConPin(pin) {
         }
 
         usuarioActual = user;
+        if (conOverlay) iniciarIngresoSuave(user.nombre);
         // Guardamos el PIN en la memoria del navegador para no pedirlo de nuevo
         localStorage.setItem('puntos_user_pin', pin);
         sessionStorage.setItem('mqb_sesion', '1');
@@ -1004,6 +1017,8 @@ async function iniciarConPin(pin) {
         document.getElementById("appSection").classList.remove("hidden");
         
         renderAll();
+        localStorage.setItem('mqb_ultimo_nombre', user.nombre || '');
+        completarDatosIngreso(user.nombre);
         // La app arranca arriba: cerramos el teclado y descartamos el scroll que traía el login
         document.activeElement?.blur();
         window.scrollTo(0, 0);
@@ -1060,6 +1075,7 @@ function logout() {
 
     // Borramos el PIN de la memoria al salir
     localStorage.removeItem('puntos_user_pin');
+    localStorage.removeItem('mqb_ultimo_nombre');
     sessionStorage.removeItem('mqb_sesion');
     // Limpiamos el #hash para que la próxima cuenta arranque siempre en Inicio
     history.replaceState(null, '', location.pathname + location.search);
@@ -1361,4 +1377,52 @@ async function copiarComprobante() {
         btn.disabled = false;
         setTimeout(() => msgDiv.classList.add('hidden'), 3000);
     }
+}
+// ── Ingreso suave: overlay de verificación + skeleton ──
+let authOverlayTimer = null;
+
+function activarSkeletonInicio() {
+    document.getElementById('inicioCol')?.classList.add('mqb-loading');
+}
+
+function quitarSkeletonInicio() {
+    document.getElementById('inicioCol')?.classList.remove('mqb-loading');
+}
+
+function iniciarIngresoSuave(nombreCacheado = '', titulo = 'Verificando identidad...') {
+    const el = document.getElementById('mqbAuthLoader');
+    if (!el) return;
+
+    clearTimeout(authOverlayTimer);
+    el.classList.remove('ok');
+    document.getElementById('mqbAuthTitle').textContent = titulo;
+    document.getElementById('mqbAuthSub').textContent = 'Preparando tu tarjeta de puntos';
+    el.classList.add('open');
+    activarSkeletonInicio();
+
+    // A los 450ms confirma identidad y disuelve hacia Inicio
+    authOverlayTimer = setTimeout(() => {
+        el.classList.add('ok');
+        const primerNombre = (nombreCacheado || '').trim().split(' ')[0];
+        document.getElementById('mqbAuthTitle').textContent = primerNombre
+            ? `¡Hola, ${primerNombre}!`
+            : '¡Identidad verificada!';
+        document.getElementById('mqbAuthSub').textContent = 'Sesión iniciada';
+        setTimeout(() => el.classList.remove('open'), 520);
+    }, 450);
+}
+
+function completarDatosIngreso(nombreReal = '') {
+    const el = document.getElementById('mqbAuthLoader');
+    const primerNombre = (nombreReal || '').trim().split(' ')[0];
+    if (el && el.classList.contains('open') && primerNombre) {
+        document.getElementById('mqbAuthTitle').textContent = `¡Hola, ${primerNombre}!`;
+    }
+    quitarSkeletonInicio();
+}
+
+function cancelarIngresoSuave() {
+    clearTimeout(authOverlayTimer);
+    quitarSkeletonInicio();
+    document.getElementById('mqbAuthLoader')?.classList.remove('open', 'ok');
 }
