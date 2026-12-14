@@ -1378,16 +1378,11 @@ async function copiarComprobante() {
         setTimeout(() => msgDiv.classList.add('hidden'), 3000);
     }
 }
-// ── Ingreso suave: overlay de verificación + skeleton ──
+// ── Ingreso suave: overlay de verificación ──
+// Cuánto dura cada momento (milisegundos)
+const AUTH_VERIFICANDO_MS = 1400;
+const AUTH_SALUDO_MS = 1300;
 let authOverlayTimer = null;
-
-function activarSkeletonInicio() {
-    document.getElementById('inicioCol')?.classList.add('mqb-loading');
-}
-
-function quitarSkeletonInicio() {
-    document.getElementById('inicioCol')?.classList.remove('mqb-loading');
-}
 
 function iniciarIngresoSuave(nombreCacheado = '', titulo = 'Verificando identidad...') {
     const el = document.getElementById('mqbAuthLoader');
@@ -1398,9 +1393,8 @@ function iniciarIngresoSuave(nombreCacheado = '', titulo = 'Verificando identida
     document.getElementById('mqbAuthTitle').textContent = titulo;
     document.getElementById('mqbAuthSub').textContent = 'Preparando tu tarjeta de puntos';
     el.classList.add('open');
-    activarSkeletonInicio();
 
-    // A los 450ms confirma identidad y disuelve hacia Inicio
+    // Confirma identidad y disuelve hacia Inicio
     authOverlayTimer = setTimeout(() => {
         el.classList.add('ok');
         const primerNombre = (nombreCacheado || '').trim().split(' ')[0];
@@ -1408,8 +1402,8 @@ function iniciarIngresoSuave(nombreCacheado = '', titulo = 'Verificando identida
             ? `¡Hola, ${primerNombre}!`
             : '¡Identidad verificada!';
         document.getElementById('mqbAuthSub').textContent = 'Sesión iniciada';
-        setTimeout(() => el.classList.remove('open'), 520);
-    }, 450);
+        setTimeout(() => el.classList.remove('open'), AUTH_SALUDO_MS);
+    }, AUTH_VERIFICANDO_MS);
 }
 
 function completarDatosIngreso(nombreReal = '') {
@@ -1418,11 +1412,9 @@ function completarDatosIngreso(nombreReal = '') {
     if (el && el.classList.contains('open') && primerNombre) {
         document.getElementById('mqbAuthTitle').textContent = `¡Hola, ${primerNombre}!`;
     }
-    quitarSkeletonInicio();
 }
 
 function cancelarIngresoSuave() {
     clearTimeout(authOverlayTimer);
-    quitarSkeletonInicio();
     document.getElementById('mqbAuthLoader')?.classList.remove('open', 'ok');
 }
