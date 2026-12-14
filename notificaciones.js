@@ -16,6 +16,92 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
     await db.collection('push_tokens').doc(token).set({ tarjeta, actualizado: new Date().toISOString() });
   }
 
+  // ── Interruptor "Notificaciones" en Cuenta ──
+  // El navegador no deja revocar el permiso por código: "apagar" = borrar el token y
+  // guardar una marca por tarjeta para que no se vuelva a registrar solo.
+  const offKey = t => 'mqb_notif_off_' + t;
+  const apagadoPara = t => !!t && localStorage.getItem(offKey(t)) === '1';
+  const filaNotif = document.getElementById('notifMenu');
+  const subNotif = document.getElementById('notifMenuSub');
+  let cambiandoNotif = false;
+
+  async function desregistrar() {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const token = await firebase.messaging().getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+      await db.collection('push_tokens').doc(token).delete();
+    } catch (e) {
+      console.warn('No se pudo borrar el token de Firestore:', e);
+    }
+    // Invalida el token en FCM: aunque quedara el documento, ya no llegan avisos
+    try { await firebase.messaging().deleteToken(); } catch (e) { console.warn('deleteToken:', e); }
+  }
+
+  const AYUDA_PC = 'Bloqueadas en el navegador: tocá el candado junto a la dirección → Notificaciones → Permitir, y recargá';
+  let avisoHasta = 0;
+  function avisoNotif(texto, ms = 8000) {
+    avisoHasta = Date.now() + ms;
+    subNotif.textContent = texto;
+  }
+
+  function pintarNotif() {
+    if (!filaNotif) return;
+    const t = tarjetaActual();
+    const permiso = Notification.permission;
+    const activas = permiso === 'granted' && !apagadoPara(t);
+    filaNotif.setAttribute('aria-checked', String(activas));
+    if (Date.now() < avisoHasta) return; // deja leer el mensaje
+    subNotif.textContent = permiso === 'denied'
+      ? AYUDA_PC
+      : activas ? 'Activadas en este celular'
+      : permiso === 'granted' ? 'Desactivadas'
+      : 'Promos y novedades del local';
+  }
+
+  async function alternarNotif() {
+    const t = tarjetaActual();
+    if (!t || cambiandoNotif) return;
+    if (Notification.permission === 'denied') { avisoNotif(AYUDA_PC, 12000); return; }
+    cambiandoNotif = true;
+    pidiendo = true; // frena el registro automático mientras se cambia
+    const estabaActiva = filaNotif.getAttribute('aria-checked') === 'true';
+    try {
+      if (estabaActiva) {
+        localStorage.setItem(offKey(t), '1');
+        registradoPara = null;
+        filaNotif.setAttribute('aria-checked', 'false');
+        await desregistrar();
+      } else {
+        localStorage.removeItem(offKey(t));
+        filaNotif.setAttribute('aria-checked', 'true');
+        const permiso = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+        if (permiso === 'granted') {
+          registradoPara = t;
+          await registrar(t);
+          mostrarGraciasHud(4000);
+        } else if (permiso === 'denied') {
+          avisoNotif(AYUDA_PC, 12000);
+        } else {
+          // Chrome en PC bloquea el cartel tras cerrarlo varias veces y lo reemplaza por una campanita en la barra
+          avisoNotif('No apareció el permiso: mirá la campanita o el candado junto a la dirección y elegí Permitir', 12000);
+        }
+      }
+    } catch (e) {
+      registradoPara = null;
+      console.error('No se pudo cambiar el estado de los avisos:', e);
+      avisoNotif('No se pudo activar (' + (e && (e.code || e.name) || 'error') + '). Probá de nuevo', 10000);
+    }
+    pidiendo = false;
+    cambiandoNotif = false;
+    pintarNotif();
+  }
+
+  if (filaNotif) {
+    filaNotif.hidden = false; // solo se muestra si el navegador soporta push
+    filaNotif.addEventListener('click', alternarNotif);
+    pintarNotif();
+  }
+
   // ── Banner para activar las notificaciones ──
   const NOTIF_DISMISS_KEY = 'mqb_notif_banner_dismissed_at';
   const NOTIF_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 días
@@ -248,6 +334,7 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
       const permiso = await Notification.requestPermission();
       const tarjeta = tarjetaActual();
       if (permiso === 'granted' && tarjeta) {
+        localStorage.removeItem(offKey(tarjeta));
         registradoPara = tarjeta;
         await registrar(tarjeta);
         mostrarGraciasHud(4000);
@@ -259,6 +346,7 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
       console.error('No se pudo registrar para avisos:', e);
     }
     pidiendo = false;
+    pintarNotif();
   });
 
   setInterval(() => {
@@ -266,7 +354,8 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
     if (!t) { cerrarBannerNotif(false); return; }
     if (Notification.permission === 'default') { if (!pidiendo) abrirBannerNotif(); return; }
     cerrarBannerNotif(false);
-    if (Notification.permission === 'granted' && !pidiendo && registradoPara !== t) {
+    if (!cambiandoNotif) pintarNotif();
+    if (Notification.permission === 'granted' && !pidiendo && !apagadoPara(t) && registradoPara !== t) {
       registradoPara = t;
       registrar(t).catch(e => console.error('No se pudo registrar para avisos:', e));
     }
