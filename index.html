@@ -2574,7 +2574,7 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
                             <span id="saludoEstadoTxt">Abre a las 20:00</span>
                         </span>
                     </div>
-                    <h1 class="m-hello">¡Hola, <span id="userNameGreet" data-skel class="greet-name">...</span>!</h1>
+                    <h1 class="m-hello">¡Hola, <span id="userNameGreet" class="greet-name">...</span>!</h1>
                     <p class="m-sub" id="motivationalText">Seguís sumando puntos</p>
                 </div>
 
@@ -2587,13 +2587,13 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
 
                         <div class="wc-row wc-top">
                             <img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" class="wc-logo" alt="Logo">
-                            <p id="cardNumberDisplay" data-skel class="wc-number">0000 0000</p>
+                            <p id="cardNumberDisplay" class="wc-number">0000 0000</p>
                         </div>
 
                         <div class="wc-row wc-mid">
                             <div>
                                 <p class="wc-label">Puntos disponibles <button type="button" class="btn-refresh-inline" onclick="actualizarDatos()" aria-label="Actualizar puntos" title="Actualizar puntos"><svg class="ico-refresh" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></p>
-                                <span id="userPoints" data-skel class="wc-points">0</span>
+                                <span id="userPoints" class="wc-points">0</span>
                             </div>
                             <div class="wc-pin">
                                 <p class="wc-label wc-label-r">PIN</p>
@@ -2616,7 +2616,7 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
 
                         <div class="wc-bottom">
                             <p class="wc-label">Titular</p>
-                            <h2 id="userName" data-skel class="wc-name">Cargando...</h2>
+                            <h2 id="userName" class="wc-name">Cargando...</h2>
                         </div>
 
                         <div class="wc-notch">
@@ -2650,7 +2650,7 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
                     <div class="flex justify-between items-start mb-4">
                         <div class="flex-1 min-w-0 pr-3">
                             <h3 class="m-title">Tu próximo premio</h3>
-                            <p id="progresoTexto" data-skel class="m-progress-text"></p>
+                            <p id="progresoTexto" class="m-progress-text"></p>
                             <div id="movimientosContainer" class="mt-2 hidden">
                                 <div class="movimientos-badge">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -3543,13 +3543,6 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
 .mqb-auth-title{margin:0;font-size:16px;font-weight:700;color:var(--text)}
 .mqb-auth-sub{margin:4px 0 0;font-size:13px;color:var(--text);opacity:.72}
 @keyframes mqbAuthPulse{0%{transform:scale(.92);opacity:.75}100%{transform:scale(1.24);opacity:0}}
-/* Skeleton sobre #inicioCol */
-#inicioCol.mqb-loading [data-skel]{position:relative;overflow:hidden;color:transparent!important;background:var(--surface-2)!important;border-color:transparent!important;border-radius:12px;user-select:none;pointer-events:none}
-#inicioCol.mqb-loading span[data-skel]{display:inline-block}
-#inicioCol.mqb-loading [data-skel] *{opacity:0!important}
-#inicioCol.mqb-loading [data-skel]::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent 0%,rgba(255,210,90,.13) 50%,transparent 100%);animation:mqbShimmer 1.35s ease-in-out infinite}
-:root[data-theme="light"] #inicioCol.mqb-loading [data-skel]::after{background:linear-gradient(90deg,transparent 0%,rgba(185,130,0,.12) 50%,transparent 100%)}
-@keyframes mqbShimmer{100%{transform:translateX(100%)}}
 </style>
 <!-- Overlay de verificación de identidad -->
 <div id="mqbAuthLoader" class="mqb-auth-overlay" aria-live="polite">
