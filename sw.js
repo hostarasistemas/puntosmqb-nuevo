@@ -1,6 +1,6 @@
 // sw.js — Service Worker para Más que Burgers Puntos
 // Cambiá este número cada vez que subas cambios: así aparece el aviso de actualización
-const CACHE_NAME = 'mqb-puntos-v4.9.9';
+const CACHE_NAME = 'mqb-puntos-v5.9.9';
 
 const BASE = self.location.href.replace('/sw.js', '');
 
