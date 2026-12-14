@@ -70,6 +70,7 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
         localStorage.setItem(offKey(t), '1');
         registradoPara = null;
         filaNotif.setAttribute('aria-checked', 'false');
+        mostrarGraciasHud(4000, TXT_DESACTIVADO);
         await desregistrar();
       } else {
         localStorage.removeItem(offKey(t));
@@ -276,8 +277,8 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
         </svg>
     </div>
     <div class="mqb-gracias-body">
-        <p class="mqb-gracias-title">¡Gracias! Avisos activados</p>
-        <p class="mqb-gracias-sub">Ya te vamos a contar cuando salgan promos y novedades.</p>
+        <p class="mqb-gracias-title" id="mqbGraciasTitle">¡Gracias! Avisos activados</p>
+        <p class="mqb-gracias-sub" id="mqbGraciasSub">Ya te vamos a contar cuando salgan promos y novedades.</p>
     </div>
     <span class="mqb-gracias-bar" aria-hidden="true"></span>
 </div>`);
@@ -286,7 +287,12 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
   let graciasHudTimer = null;
   const hud = document.getElementById('mqbGraciasHud');
 
-  function mostrarGraciasHud(duracionMs = 4000) {
+  const TXT_ACTIVADO = { titulo: '¡Gracias! Avisos activados', sub: 'Ya te vamos a contar cuando salgan promos y novedades.' };
+  const TXT_DESACTIVADO = { titulo: 'Avisos desactivados', sub: 'Ya no te vamos a enviar promos ni novedades. Podés volver a activarlos cuando quieras.' };
+
+  function mostrarGraciasHud(duracionMs = 4000, txt = TXT_ACTIVADO) {
+    document.getElementById('mqbGraciasTitle').textContent = txt.titulo;
+    document.getElementById('mqbGraciasSub').textContent = txt.sub;
     clearTimeout(graciasHudTimer);
     hud.classList.remove('open');
     void hud.offsetWidth; // reinicia la barra de progreso de 4s
