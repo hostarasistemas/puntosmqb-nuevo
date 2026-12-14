@@ -58,6 +58,20 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
       : 'Promos y novedades del local';
   }
 
+  // Loader: reemplaza el interruptor por un spinner mientras Firebase responde
+  const spinNotif = document.createElement('span');
+  spinNotif.className = 'mqb-notif-spin';
+  spinNotif.setAttribute('aria-hidden', 'true');
+  if (filaNotif) filaNotif.appendChild(spinNotif);
+
+  let textoCargando = false;
+  function cargandoNotif(on, texto) {
+    filaNotif.classList.toggle('cargando', on);
+    filaNotif.setAttribute('aria-busy', String(on));
+    if (on) { textoCargando = true; avisoNotif(texto, 60000); }
+    else if (textoCargando) { textoCargando = false; avisoHasta = 0; } // no pisa mensajes de error
+  }
+
   async function alternarNotif() {
     const t = tarjetaActual();
     if (!t || cambiandoNotif) return;
@@ -69,16 +83,20 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
       if (estabaActiva) {
         localStorage.setItem(offKey(t), '1');
         registradoPara = null;
+        cargandoNotif(true, 'Desactivando…');
+        await desregistrar();
+        cargandoNotif(false);
         filaNotif.setAttribute('aria-checked', 'false');
         mostrarGraciasHud(4000, TXT_DESACTIVADO);
-        await desregistrar();
       } else {
         localStorage.removeItem(offKey(t));
-        filaNotif.setAttribute('aria-checked', 'true');
         const permiso = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
         if (permiso === 'granted') {
           registradoPara = t;
+          cargandoNotif(true, 'Activando…');
           await registrar(t);
+          cargandoNotif(false);
+          filaNotif.setAttribute('aria-checked', 'true');
           mostrarGraciasHud(4000);
         } else if (permiso === 'denied') {
           avisoNotif(AYUDA_PC, 12000);
@@ -89,9 +107,11 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
       }
     } catch (e) {
       registradoPara = null;
+      cargandoNotif(false);
       console.error('No se pudo cambiar el estado de los avisos:', e);
       avisoNotif('No se pudo activar (' + (e && (e.code || e.name) || 'error') + '). Probá de nuevo', 10000);
     }
+    cargandoNotif(false);
     pidiendo = false;
     cambiandoNotif = false;
     pintarNotif();
@@ -237,6 +257,23 @@ const VAPID_KEY = 'BKstzQUiL8D_DMDEwu5pQL19Wp4NKOLWWI0fDczcQNT4OtDo-dBoV_saO63Oe
 .mqb-gracias-pill.open .mqb-gracias-bar {
     animation: mqbGraciasProgress 4s linear forwards;
 }
+/* Loader del interruptor de Notificaciones */
+.mqb-notif-spin {
+    display: none;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 3px 13px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(139, 139, 150, .35);
+    border-top-color: var(--accent);
+    animation: mqbNotifSpin .7s linear infinite;
+}
+#notifMenu.cargando .mqb-notif-spin { display: block; }
+#notifMenu.cargando .bio-switch { display: none; }
+#notifMenu.cargando { pointer-events: none; }
+@keyframes mqbNotifSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mqb-notif-spin { animation-duration: 1.6s; } }
 @keyframes mqbGraciasProgress {
     from { transform: scaleX(1); }
     to { transform: scaleX(0); }
