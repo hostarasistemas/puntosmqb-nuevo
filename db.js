@@ -20,7 +20,7 @@ async function initDB() {
   try {
     const snapshot = await db.collection("usuarios").get();
     usuarios = snapshot.docs.map(doc => doc.data());
-    console.log("Base de datos cargada. Tarjetas totales:", usuarios.length);
+
   } catch (error) {
     console.error("Error cargando Firebase:", error);
   }
@@ -53,7 +53,7 @@ async function updateUsuario(usuarioActualizado) {
     } else {
       usuarios.push(usuarioActualizado);
     }
-    console.log("Guardado en Firebase OK");
+
   } catch (error) {
     console.error("Error guardando en Firebase:", error);
   }
@@ -66,7 +66,7 @@ async function initProductos() {
   try {
     const snapshot = await db.collection("productos").get();
     productos = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    console.log("Productos cargados:", productos.length);
+
   } catch (error) {
     console.error("Error cargando productos:", error);
   }
@@ -123,7 +123,7 @@ async function registrarAceptacionTyc(tarjeta, aceptado, nombre) {
       fecha: new Date().toISOString(),
     };
     await db.collection("tyc_aceptaciones").doc(tarjeta).set(data);
-    console.log(`TyC ${aceptado ? 'aceptado' : 'rechazado'} para`, tarjeta);
+
   } catch (error) {
     console.error("Error registrando TyC:", error);
   }
@@ -158,7 +158,7 @@ async function getAdConfig() {
 async function saveAdConfig(payload) {
   try {
     await db.collection('config').doc('publicidad').set(payload);
-    console.log('Config publicidad guardada OK');
+
   } catch (error) {
     console.error('Error guardando config de publicidad:', error);
     throw error;
@@ -196,7 +196,7 @@ function iniciarListenerProductos() {
     .onSnapshot(
       (snapshot) => {
         productos = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        console.log('[RT] Productos actualizados:', productos.length);
+
 
         // Notificar a app.js para que re-renderice
         if (typeof window._onProductosActualizados === 'function') {
@@ -217,7 +217,7 @@ function iniciarListenerPublicidad() {
   _unsubscribePublicidad = db.collection('config').doc('publicidad')
     .onSnapshot(
       (docSnap) => {
-        console.log('[RT] Publicidad actualizada');
+
         if (typeof window._onPublicidadActualizada === 'function') {
           window._onPublicidadActualizada(docSnap.exists ? docSnap.data() : null);
         }
