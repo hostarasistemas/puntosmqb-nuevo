@@ -534,8 +534,164 @@ function adIniciarAutoplay(total) {
     }, 6000);
 }
 
+// ══════════ PIE DEL INICIO ══════════
+function pieAlternar() {
+    const abierto = document.getElementById('pieInicio').classList.toggle('abierto');
+    const b = document.getElementById('pieMas');
+    b.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+    b.querySelector('span').textContent = abierto ? 'Mostrar menos' : 'Mostrar más';
+}
+
+// Fecha y hora del ingreso actual
+function pieMarcarIngreso() {
+    const el = document.getElementById('pieIngreso');
+    if (!el) return;
+    const d = new Date();
+    const dos = n => String(n).padStart(2, '0');
+    const mes = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][d.getMonth()];
+    el.textContent = `Último ingreso: ${dos(d.getDate())}/${mes}/${d.getFullYear()} · ${dos(d.getHours())}:${dos(d.getMinutes())} hs`;
+    el.hidden = false;
+}
+
+// ══════════ SUGERENCIAS (tarjetas grandes apiladas al final del Inicio) ══════════
+let _feedFirma = '';
+let _feedListeners = false;
+let _feedRaf = null;
+
+function adFeedCrear(a) {
+    const card = document.createElement('article');
+    card.className = 'feed-card';
+    // Sin título = la imagen ya trae el texto
+    const tono = (!a.titulo || a.feedTexto === 'ninguno') ? 'ninguno' : (a.feedTexto === 'oscuro' ? 'oscuro' : 'claro');
+    const inner = document.createElement('div');
+    inner.className = 'feed-in feed-' + tono;
+
+    const img = document.createElement('img');
+    img.alt = tono === 'ninguno' ? (a.titulo || 'Publicidad') : '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.src = a.imagen;
+    inner.appendChild(img);
+
+    // Toda la tarjeta es tocable y usa el destino del primer botón
+    const boton = (Array.isArray(a.botones) ? a.botones : []).find(b => adResolverDestino(b));
+    const dest = boton ? adResolverDestino(boton) : null;
+
+    if (tono !== 'ninguno') {
+        const txt = document.createElement('div');
+        txt.className = 'feed-txt';
+        const h = document.createElement('h4');
+        h.textContent = a.titulo;
+        txt.appendChild(h);
+        if (a.subtitulo) {
+            const p = document.createElement('p');
+            p.textContent = a.subtitulo;
+            txt.appendChild(p);
+        }
+        if (boton) {
+            const s = document.createElement('span');
+            s.textContent = boton.texto + ' →';
+            txt.appendChild(s);
+        }
+        inner.appendChild(txt);
+    }
+
+    if (dest) {
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.className = 'feed-link';
+        link.setAttribute('aria-label', (a.titulo || 'Publicidad') + ': ' + boton.texto);
+        link.addEventListener('click', () => {
+            if (dest.seccion && typeof irA === 'function') irA(dest.seccion);
+            else if (dest.url) window.open(dest.url, '_blank', 'noopener,noreferrer');
+        });
+        inner.appendChild(link);
+    }
+
+    card.appendChild(inner);
+    return card;
+}
+
+// Las tarjetas se frenan arriba y la siguiente les pasa por encima (cada una asoma 14 px)
+function adFeedAcomodar() {
+    const cont = document.getElementById('adFeedLista');
+    const cards = [...document.querySelectorAll('#adFeedLista .feed-card')];
+    if (!cont || !cards.length || !cards[0].offsetHeight) return;    // vista oculta
+    // En PC van en grilla (ver CSS): se quita todo lo del apilado
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+        cont.querySelector('.feed-cola')?.remove();
+        cards.forEach(c => { c.style.top = ''; c.firstElementChild.style.transform = ''; });
+        return;
+    }
+    const main = document.querySelector('.app-main');
+    const abajo = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0;
+    const arriba = 12;
+    const paso = Math.min(14, 56 / Math.max(1, cards.length - 1));
+    cards.forEach((c, i) => { c.style.top = (arriba + i * paso) + 'px'; });
+
+    // Espacio al final para que la última tarjeta llegue a subir sobre las anteriores
+    let cola = cont.querySelector('.feed-cola');
+    if (!cola) { cola = document.createElement('div'); cola.className = 'feed-cola'; }
+    if (cola !== cont.lastElementChild) cont.appendChild(cola);
+    const ultima = cards[cards.length - 1];
+    // El pie de abajo ya aporta recorrido: solo se agrega lo que falte
+    const pie = document.getElementById('pieInicio');
+    const altoPie = pie ? pie.offsetHeight + (parseFloat(getComputedStyle(pie).marginTop) || 0) : 0;
+    const falta = window.innerHeight - abajo - parseFloat(ultima.style.top) - ultima.offsetHeight - 18 - altoPie;
+    const alto = (cards.length > 1 ? Math.max(0, falta) : 0) + 'px';
+    if (cola.style.height !== alto) cola.style.height = alto;
+    adFeedEfecto();
+}
+
+// La tarjeta que queda tapada se achica un poco, para dar profundidad
+function adFeedEfecto() {
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    const cards = [...document.querySelectorAll('#adFeedLista .feed-card')];
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rects = cards.map(c => c.getBoundingClientRect());
+    cards.forEach((c, i) => {
+        let p = 0;
+        if (rects[i + 1] && rects[i].height) p = Math.min(1, Math.max(0, (rects[i].bottom - rects[i + 1].top) / rects[i].height));
+        c.firstElementChild.style.transform = p ? `scale(${(1 - 0.08 * p).toFixed(4)})` : '';
+    });
+}
+
+function aplicarAdFeed(data) {
+    const sec = document.getElementById('adFeed');
+    const cont = document.getElementById('adFeedLista');
+    if (!sec || !cont) return;
+    const todos = data && Array.isArray(data.anuncios) ? data.anuncios : [];
+    const lista = todos.filter(a => a && a.activa && a.enSugerencias && a.imagen && !adVencido(a));
+
+    const firma = JSON.stringify(lista);
+    if (firma !== _feedFirma) {
+        _feedFirma = firma;
+        cont.innerHTML = '';
+        lista.forEach(a => cont.appendChild(adFeedCrear(a)));
+    }
+    sec.hidden = !lista.length;
+
+    if (!_feedListeners) {
+        _feedListeners = true;
+        window.addEventListener('scroll', () => {
+            if (_feedRaf) return;
+            _feedRaf = requestAnimationFrame(() => { _feedRaf = null; adFeedEfecto(); });
+        }, { passive: true });
+        window.addEventListener('resize', adFeedAcomodar);
+        // También recalcula cuando la sección pasa de oculta a visible
+        if (window.ResizeObserver) {
+            const ro = new ResizeObserver(adFeedAcomodar);
+            ro.observe(cont);
+            const pie = document.getElementById('pieInicio');
+            if (pie) ro.observe(pie);
+        }
+    }
+    adFeedAcomodar();
+}
+
 // Pinta los anuncios. Lo usan el listener en tiempo real y la carga inicial.
 window.aplicarAdBanner = function(data) {
+    aplicarAdFeed(data);
     const wrap  = document.getElementById('adBanner');
     const track = document.getElementById('adTrack');
     const dots  = document.getElementById('adDots');
@@ -925,7 +1081,6 @@ window.onload = async () => {
     bioPintar();
 
     _dbListo = (async () => {
-        await initDB();
         await initProductos();
 
         // Iniciamos listeners en tiempo real de productos y publicidad
@@ -1006,6 +1161,7 @@ async function iniciarConPin(pin, conOverlay) {
         }
 
         usuarioActual = user;
+        pieMarcarIngreso();
         if (conOverlay) iniciarIngresoSuave(user.nombre);
         // Guardamos el PIN en la memoria del navegador para no pedirlo de nuevo
         localStorage.setItem('puntos_user_pin', pin);
