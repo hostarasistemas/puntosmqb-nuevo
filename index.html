@@ -1206,7 +1206,7 @@
         }
 
         /* Fondo y paneles */
-        #comprobanteOverlay, #tycOverlay, #canjeOverlay, #howToInstallOverlay {
+        #tycOverlay, #canjeOverlay, #howToInstallOverlay {
             background: var(--scrim);
             backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
         }
@@ -1218,38 +1218,33 @@
             box-shadow: 0 24px 70px rgba(0,0,0,.28);
         }
         #comprobanteCaptura { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 28px; }
-        :root[data-theme="light"] #comprobanteCaptura { box-shadow: 0 24px 70px rgba(0,0,0,.28); }
         :root[data-theme="light"] #comprobanteCaptura [class*="blur-"] { display: none; }
         .drag-handle::after { background: rgba(128,128,128,.45); }
 
         /* Colores de texto/bordes de clases Tailwind dentro de los modales */
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-white { color: var(--text) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-slate-200,
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-slate-300 { color: var(--text) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-slate-400 { color: var(--text-2) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-slate-500,
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-slate-600 { color: var(--text-3) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-blue-400,
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-blue-300 { color: var(--accent-ink) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-emerald-400 { color: var(--ok) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-rose-400 { color: var(--bad) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*="text-blue-400/60"] { color: var(--text-3) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" border-white"],
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class^="border-white"] { border-color: var(--line) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" bg-white/"] { background: var(--subtle) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" bg-slate-800"],
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" bg-slate-900"] { background: var(--surface-2) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" bg-blue-600/10"],
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" bg-blue-500/5"] { background: var(--accent-tint) !important; border-color: transparent !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*="hover:text-white"]:hover { color: var(--text) !important; }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) svg[stroke="#60a5fa"] { stroke: var(--accent-ink); }
-        :is(#comprobanteOverlay,#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" hover:bg-white/"]:hover { background: var(--surface-2) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-white { color: var(--text) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-slate-200,
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-slate-300 { color: var(--text) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-slate-400 { color: var(--text-2) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-slate-500,
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-slate-600 { color: var(--text-3) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-blue-400,
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-blue-300 { color: var(--accent-ink) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-emerald-400 { color: var(--ok) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) .text-rose-400 { color: var(--bad) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*="text-blue-400/60"] { color: var(--text-3) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" border-white"],
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class^="border-white"] { border-color: var(--line) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" bg-white/"] { background: var(--subtle) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" bg-slate-800"],
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" bg-slate-900"] { background: var(--surface-2) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" bg-blue-600/10"],
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" bg-blue-500/5"] { background: var(--accent-tint) !important; border-color: transparent !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*="hover:text-white"]:hover { color: var(--text) !important; }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) svg[stroke="#60a5fa"] { stroke: var(--accent-ink); }
+        :is(#tycOverlay,#canjeOverlay,#howToInstallOverlay) [class*=" hover:bg-white/"]:hover { background: var(--surface-2) !important; }
         #historialContainer .historial-item:hover { background: var(--subtle) !important; }
 
-
-        /* Comprobante */
-        #comprobanteOverlay .flex.gap-3 > button { border-radius: 999px !important; }
-        #comprobanteOverlay #btnCopiarComprobante { background: var(--cta-bg) !important; color: var(--cta-fg) !important; box-shadow: none !important; }
 
         /* Términos y condiciones */
         .tyc-header { background: none; border-bottom: 1px solid var(--line); }
@@ -1337,7 +1332,7 @@
         /* Pestañas y botones: cambio de estado y feedback al tocar */
         .d-tab { transition: background .28s var(--ease-out), color .22s ease, transform .15s var(--ease-out); }
         .d-tab:active { transform: scale(.95); }
-        .m-nav-item { transition: background .28s var(--ease-out), color .22s ease, padding .3s var(--ease-out), transform .15s var(--ease-out); }
+        .m-nav-item { transition: background .28s var(--ease-out), color .22s ease, transform .15s var(--ease-out); }
         .m-icon-btn, .back-btn, .act-chip, .menu-row, .m-avatar { transition: background .2s ease, color .2s ease, transform .15s var(--ease-out), opacity .2s ease; }
         .m-icon-btn:active, .back-btn:active, .act-chip:active, .m-quick-item:active .m-quick-ico { transform: scale(.94); }
         .menu-row:active { background: var(--subtle); }
@@ -1348,25 +1343,24 @@
 
         /* Cambio de sección con View Transitions (Chrome, Edge, Safari): cruce suave entre pantallas */
         @supports (view-transition-name: none) {
-            .vista.activa { animation: none; }
-            #appSection > nav.sticky { view-transition-name: vt-nav; }
-            .m-header { view-transition-name: vt-mheader; }
-            .m-nav { view-transition-name: vt-mnav; }
             ::view-transition { background: var(--bg); }
             ::view-transition-group(root) { animation-duration: .3s; }
             ::view-transition-old(root) { animation: vtOut .14s ease both; mix-blend-mode: normal; }
             ::view-transition-new(root) { animation: vtIn .3s var(--ease-out) .05s both; mix-blend-mode: normal; }
-            ::view-transition-group(vt-nav), ::view-transition-group(vt-mheader), ::view-transition-group(vt-mnav) { animation-duration: 0s; }
             @keyframes vtOut { to { opacity: 0; } }
             @keyframes vtIn  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
         }
 
-        /* Cambio de tema claro/oscuro: cruce de pantalla completo (una sola capa, sin recalcular cada elemento) */
-        html.vt-theme *, html.vt-theme *::before, html.vt-theme *::after { transition: none !important; }
-        html.vt-theme::view-transition-group(*) { animation-duration: .28s; }
-        html.vt-theme::view-transition-old(*) { animation: none; mix-blend-mode: normal; }
-        html.vt-theme::view-transition-new(*) { animation: vtFade .28s ease both; mix-blend-mode: normal; }
-        @keyframes vtFade { from { opacity: 0; } to { opacity: 1; } }
+        /* Cambio de tema: el nuevo se abre en círculo desde donde se toca.
+           Todo acotado a .vt-theme para no afectar la transición entre secciones */
+        html.vt-theme::view-transition-old(root),
+        html.vt-theme::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+        html.vt-theme::view-transition-old(root) { z-index: 1; }
+        html.vt-theme::view-transition-new(root) { z-index: 9999; }
+        /* Los colores cambian de una dentro del círculo; el interruptor se sigue deslizando */
+        html.vt-theme *:not(.bio-switch), html.vt-theme *:not(.bio-switch)::before, html.vt-theme *:not(.bio-switch)::after { transition: none !important; }
+        /* Navegadores sin View Transitions */
+        html.tema-suave, html.tema-suave * { transition: background-color .4s ease, color .35s ease, border-color .35s ease !important; }
 
         @media (prefers-reduced-motion: reduce) {
             .vista.activa { animation: none; }
@@ -1536,6 +1530,7 @@
         }
 
         /* Cuenta */
+        .ajustes-titulo { margin: 0 4px 10px; }
         .profile-card { display: flex; align-items: center; gap: 14px; }
         .profile-avatar { width: 76px; height: 76px; border-radius: 50%; flex-shrink: 0; overflow: hidden; background: linear-gradient(135deg, var(--accent), #ff9f43); color: #111; font-weight: 700; font-size: 30px; display: flex; align-items: center; justify-content: center; }
         .profile-name { font-size: 17px; font-weight: 600; color: var(--text); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1584,7 +1579,6 @@
         .act-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s; }
         .act-row:last-child { border-bottom: 0; }
         .act-row:hover, .act-row:active { background: var(--subtle); }
-        .act-hora { display: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
         .act-ico { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); color: var(--text); display: flex; align-items: center; justify-content: center; }
         .act-txt { min-width: 0; }
         .act-txt b { display: block; font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1610,7 +1604,7 @@
         .mqb-toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); transform: translate(-50%, 12px); max-width: calc(100vw - 32px); padding: 11px 18px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 13px; font-weight: 600; z-index: 100000; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
         .mqb-toast.show { opacity: 1; transform: translate(-50%, 0); }
         @media (min-width: 1024px) { .mqb-toast { bottom: 32px; } }
-        /* Canjes y Cuenta en PC (en celular no cambia nada) */
+        /* Canjes en PC (en celular no cambia nada) */
         @media (min-width: 1024px) {
             #vista-canjes .canjes-wide { max-width: 1180px; }
             #vista-canjes #premiosContainer { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -1621,11 +1615,6 @@
             #vista-sumar #ganaPuntosContainer > :not(.gana-item) { grid-column: 1 / -1; }
             #vista-sumar #ganaPuntosContainer .gana-item { background: var(--surface); border-radius: 22px; padding: 18px 16px; }
             :root[data-theme="light"] #vista-sumar #ganaPuntosContainer .gana-item { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px -10px rgba(0,0,0,.12); }
-            #vista-mas .mas-wide { max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 24px; align-items: start; }
-            #vista-mas .mas-wide > * { margin-top: 0; }
-            #vista-mas .mas-wide > .v-head, #vista-mas .mas-wide > p { grid-column: 1 / -1; }
-            #vista-mas .mas-wide > .profile-card, #vista-mas .mas-wide > .menu-list, #vista-mas .mas-wide > .btn-salir { grid-column: 1; }
-            #vista-mas .mas-wide > .app-footer { grid-column: 2; grid-row: 2 / span 3; }
         }
         #vista-actividad .act-wide { max-width: 680px; }
         @media (min-width: 1024px) {
@@ -1633,7 +1622,7 @@
             .act-tools { display: flex; align-items: center; gap: 14px; }
             .act-tools .act-refresh { margin-left: auto; height: 44px; }
             .act-search { flex: 0 1 560px; }
-            .act-row { grid-template-columns: 64px 44px minmax(0, 1fr) 190px 150px; gap: 18px; padding: 16px 28px; }
+            .act-row { grid-template-columns: 44px minmax(0, 1fr) 190px 150px; gap: 18px; padding: 16px 28px; }
             .act-ico { width: 48px; height: 48px; }
             .act-txt b { font-size: 15px; }
             .act-monto { font-size: 15px; }
@@ -1641,8 +1630,8 @@
         }
         .act-vacio { text-align: center; padding: 56px 24px; color: var(--muted); font-size: 13px; font-weight: 600; }
         @media (min-width: 560px) {
-            .act-row { grid-template-columns: 44px 40px minmax(0, 1fr) 100px 90px; gap: 14px; }
-            .act-hora, .act-estado { display: flex; }
+            .act-row { grid-template-columns: 40px minmax(0, 1fr) 100px 90px; gap: 14px; }
+            .act-estado { display: flex; }
             .act-inline { display: none; }
         }
 
@@ -2141,7 +2130,7 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 /* Celulares / pantallas táctiles: sin desenfoque de fondo (backdrop-filter) en capas que cubren la pantalla.
    Es lo más caro de pintar en un celular; el oscurecimiento del fondo se mantiene. */
 @media (hover: none) and (pointer: coarse) {
-    #comprobanteOverlay, #tycOverlay, #canjeOverlay, #howToInstallOverlay, #logoutOverlay,
+    #tycOverlay, #canjeOverlay, #howToInstallOverlay, #logoutOverlay,
     .sheet-overlay, .adm-overlay, #promoMuteBtn, .promo-x-btn, #installToast, .glass {
         backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
     }
@@ -2156,6 +2145,8 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 @media (prefers-reduced-motion: reduce) { .bio-switch, .bio-switch::after { transition: none; } }
 #notifMenu[aria-checked="true"] .bio-switch { background: #16a34a; }
 #notifMenu[aria-checked="true"] .bio-switch::after { transform: translateX(20px); }
+#temaMenu[aria-checked="true"] .bio-switch { background: #16a34a; }
+#temaMenu[aria-checked="true"] .bio-switch::after { transform: translateX(20px); }
 #notifMenu[hidden] { display: none !important; }
 #bioLoginBtn[hidden], #bioInvita[hidden], #bioMenu[hidden] { display: none !important; }
 .bio-login { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent-ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -2200,6 +2191,84 @@ a.sheet-wa { text-decoration: none; padding: 14px; }
 #loginSection { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
 /* "Ingresar" apagado hasta completar el PIN (mientras carga conserva su color) */
 html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !important; color: var(--muted) !important; box-shadow: none !important; cursor: not-allowed; }
+</style>
+<style id="mqb-header">
+/* Header en PC: píldora flotante centrada, sin logo */
+@media (min-width: 1024px) {
+  #appSection .app-main { padding-top: 12px; }
+  :root #appSection > nav.sticky.d-header.d-header {
+    top: 12px; width: max-content; height: 48px; gap: 10px; padding: 0 5px;
+    margin: 14px auto 10px;
+    background: var(--surface) !important;
+    border: 1px solid var(--line) !important; border-radius: 999px;
+    box-shadow: 0 6px 18px -14px rgba(0,0,0,.35) !important;
+  }
+  #appSection .d-header .d-tabs, :root[data-theme="light"] #appSection .d-header .d-tabs { padding: 0; gap: 2px; background: transparent; box-shadow: none; }
+  .d-header .d-tab { height: 36px; padding: 0 18px; font-size: 13px; white-space: nowrap; }
+  .d-header .d-tab:not(.active):hover { background: var(--subtle); }
+  .d-header > div:last-child { gap: 6px; padding-left: 10px; border-left: 1px solid var(--line); }
+  .d-header .theme-toggle.sm, .d-header .m-avatar-sm { width: 36px; height: 36px; }
+  .d-header .theme-toggle.sm { background: transparent; border-color: transparent; }
+  .d-header .theme-toggle.sm:hover { background: var(--subtle); }
+  .d-header button:focus-visible, .d-header .m-avatar:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+}
+</style>
+<style id="mqb-fluido">
+/* Inicio, Canjes y Sumar puntos: suben al instante, con una sola animación (sin espera ni doble capa) */
+#appSection #vista-inicio.activa, #appSection #vista-canjes.activa, #appSection #vista-sumar.activa { animation: none; }
+#appSection #vista-inicio .anim-fadein, #appSection #vista-canjes .anim-fadein, #appSection #vista-sumar .anim-fadein { animation-duration: .28s; animation-delay: 0s; }
+/* Saludo de Inicio: aparece directo, sin espera ni desenfoque */
+#appSection #vista-inicio .greet-pill, #appSection #vista-inicio .greet-status, #appSection #vista-inicio .m-hello,
+#appSection #vista-inicio .greet-name, #appSection #vista-inicio .m-greet .m-sub { animation: none; }
+/* El nombre sí entra animado: solo movimiento y opacidad (sin blur), para que sea fluido */
+#appSection #vista-inicio .greet-name { display: inline-block; animation: nombreSube .45s cubic-bezier(.22,1,.36,1) .08s backwards; }
+@keyframes nombreSube { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #appSection #vista-inicio .greet-name { animation: none; } }
+/* Sin desenfoque de fondo en ningún equipo: es de lo que más pesa al dibujar */
+.glass, #appSection > nav.sticky, #tycOverlay, #canjeOverlay, #howToInstallOverlay,
+#logoutOverlay, .sheet-overlay, .adm-overlay { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Celular sin header: la foto vive en el saludo de Inicio */
+.greet-perfil { display: flex; align-items: center; gap: 12px; }
+.greet-textos { min-width: 0; flex: 1; }
+@media (max-width: 1023px) {
+  #appSection .app-main { padding-top: max(env(safe-area-inset-top, 0px), 14px); }
+  #appSection .greet-perfil .m-avatar { width: 42px; height: 42px; font-size: 15px; flex-shrink: 0; }
+  #appSection .greet-perfil .m-hello { font-size: 27px; }
+}
+@media (min-width: 1024px) { #appSection .greet-perfil .m-avatar { display: none; } }
+/* Celular: primero foto, nombre y modo; debajo las etiquetas de saludo y horario */
+@media (max-width: 1023px) { #appSection .m-greet .greet-row { order: 2; } }
+/* El botón tocado se marca en el acto */
+#appSection .d-tab, #appSection .m-nav-item { transition: transform .08s ease !important; }
+</style>
+<style id="mqb-canje">
+/* ══════════ MODAL CANJE: hoja en celular, centrado en PC ══════════ */
+#canjeOverlay { align-items: flex-end; padding: 0; }
+#canjePanel { position: relative; display: block; width: 100%; max-width: 420px; max-height: 92vh; max-height: 92dvh; overflow-y: auto;
+    border-radius: 32px 32px 0 0; border-bottom: 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateY(100%); }
+#canjeOverlay.open #canjePanel { transform: none; }
+.cj-x { position: absolute; top: 16px; right: 16px; }
+.cj-producto { text-align: center; padding: 8px 24px 18px; }
+#canjeThumb { width: 104px; height: 104px; margin: 0 auto 14px; border-radius: 50%; overflow: hidden; background: var(--surface-2); display: flex; align-items: center; justify-content: center; }
+#canjeThumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 50% !important; }
+#canjeNombre { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; color: var(--text); overflow-wrap: anywhere; }
+#canjeCategoria { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+#canjeCategoria:empty { display: none; }
+.cj-cuenta { margin: 0; padding: 6px 16px; border-radius: 20px; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.cj-cuenta > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; font-size: 13px; color: var(--muted); }
+.cj-cuenta dd { margin: 0; font-weight: 600; color: var(--text); }
+.cj-cuenta .cj-total { border-top: 1px dashed var(--line); color: var(--text); font-weight: 600; }
+.cj-cuenta .cj-total dd { font-size: 22px; color: var(--accent-ink); }
+.cj-ayuda { margin: 14px 8px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.cj-ayuda b { color: var(--text); font-weight: 600; }
+.cj-wa { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; background: var(--cta-bg); color: var(--cta-fg); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.cj-wa:active { transform: scale(.98); }
+@media (min-width: 640px) {
+    #canjeOverlay { align-items: center; padding: 16px; }
+    #canjePanel { border-radius: 32px; border-bottom: 1px solid var(--line); padding-bottom: 18px; transform: translateY(18px) scale(.97); }
+    #canjePanel .sheet-grip { display: none; }
+    .cj-producto { padding-top: 20px; }
+}
 </style>
 </head>
 <body>
@@ -2515,7 +2584,7 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
 </script>
 
 <div id="loginSection" class="min-h-screen flex items-center justify-center p-4">
-    <button type="button" class="m-icon-btn theme-toggle login-theme" onclick="toggleTheme()" aria-label="Cambiar entre modo claro y oscuro"><svg class="ic-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ic-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    <button type="button" class="m-icon-btn theme-toggle login-theme" onclick="toggleTheme(event)" aria-label="Cambiar entre modo claro y oscuro"><svg class="ic-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ic-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
     <div class="w-full max-w-xs text-center space-y-5 anim-fadein">
         <img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public"
              alt="Logo Más Que Burgers"
@@ -2571,8 +2640,7 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
 
 <div id="appSection" class="hidden min-h-screen">
 
-    <nav class="px-4 sm:px-6 lg:px-12 py-3 hidden lg:flex justify-between items-center border-b border-white/5 bg-slate-950/80 sticky top-0 z-50 backdrop-blur-md">
-        <img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" class="h-7 sm:h-8 w-auto" alt="Logo">
+    <nav class="d-header px-4 sm:px-6 lg:px-12 py-3 hidden lg:flex justify-between items-center border-b border-white/5 bg-slate-950/80 sticky top-0 z-50 backdrop-blur-md">
         <div class="d-tabs" role="tablist">
             <button type="button" class="d-tab active" data-nav="inicio" onclick="irA('inicio')">Inicio</button>
             <button type="button" class="d-tab" data-nav="canjes" onclick="irA('canjes')">Canjes</button>
@@ -2580,17 +2648,10 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
             <button type="button" class="d-tab" data-nav="mas" onclick="irA('mas')">Cuenta</button>
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
-            <button type="button" class="m-icon-btn theme-toggle sm" onclick="toggleTheme()" aria-label="Cambiar entre modo claro y oscuro"><svg class="ic-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ic-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><div class="m-avatar m-avatar-sm" id="avatarNav" role="button" tabindex="0" aria-label="Ir a mi cuenta" onclick="irA('mas')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();irA('mas')}">·</div><button onclick="abrirLogout()" class="text-slate-500 hover:text-white text-[9px] sm:text-[10px] font-bold bg-white/[0.03] hover:bg-white/[0.06] px-3 py-2 rounded-xl uppercase tracking-wider border border-white/5 transition-all">Salir</button>
+            <div class="m-avatar m-avatar-sm" id="avatarNav" role="button" tabindex="0" aria-label="Ir a mi cuenta" onclick="irA('mas')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();irA('mas')}">·</div>
         </div>
     </nav>
     <!-- ═════ HEADER MOBILE ═════ -->
-    <header class="m-header lg:hidden">
-        <div class="m-logo-btn"><img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" alt="Más que Burgers"></div>
-        <div class="m-header-right">
-            <button type="button" class="m-icon-btn theme-toggle " onclick="toggleTheme()" aria-label="Cambiar entre modo claro y oscuro"><svg class="ic-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ic-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-            <div class="m-avatar" id="avatarInicial" role="button" tabindex="0" aria-label="Ir a mi cuenta" onclick="irA('mas')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();irA('mas')}">·</div>
-        </div>
-    </header>
 
     <main class="app-main max-w-7xl mx-auto px-4 sm:px-6 lg:p-10">
 
@@ -2619,8 +2680,13 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
                             <span id="saludoEstadoTxt">Abre a las 20:00</span>
                         </span>
                     </div>
-                    <h1 class="m-hello">¡Hola, <span id="userNameGreet" class="greet-name">...</span>!</h1>
-                    <p class="m-sub" id="motivationalText">Seguís sumando puntos</p>
+                    <div class="greet-perfil">
+                        <div class="m-avatar" id="avatarInicial" role="button" tabindex="0" aria-label="Ir a mi cuenta" onclick="irA('mas')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();irA('mas')}">·</div>
+                        <div class="greet-textos">
+                            <h1 class="m-hello">¡Hola, <span id="userNameGreet" class="greet-name">...</span>!</h1>
+                            <p class="m-sub" id="motivationalText">Seguís sumando puntos</p>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Tarjeta apilada -->
@@ -2846,7 +2912,9 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
                     <input type="file" id="fotoInput" accept="image/*" hidden>
                 </div>
 
-                <div class="menu-list">
+                <section class="ajustes" aria-labelledby="tituloConfig">
+                    <h3 class="m-title ajustes-titulo" id="tituloConfig">Configuración</h3>
+                    <div class="menu-list">
                     <button type="button" class="menu-row" id="notifMenu" role="switch" aria-checked="false" hidden>
                         <span class="menu-ico"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
                         <span class="menu-text"><b>Notificaciones</b><small id="notifMenuSub">Promos y novedades del local</small></span>
@@ -2858,54 +2926,26 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
                         <span class="bio-switch" aria-hidden="true"></span>
                         <span id="bioMenuTitulo" hidden></span><!-- lo busca el app.js anterior -->
                     </button>
-                    <a class="menu-row" href="https://wa.me/543735468085?text=Hola%2C%20quisiera%20cancelar%20mi%20cuenta%20del%20programa%20de%20puntos%20de%20M%C3%A1s%20que%20Burgers." target="_blank" rel="noopener noreferrer">
+                    <a class="menu-row" href="https://wa.me/5493735468085?text=Hola%2C%20quisiera%20cancelar%20mi%20cuenta%20del%20programa%20de%20puntos%20de%20M%C3%A1s%20que%20Burgers." target="_blank" rel="noopener noreferrer">
                         <span class="menu-ico danger"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>
                         <span class="menu-text"><b>Cancelar cuenta</b><small>Pedí la baja por WhatsApp</small></span>
                         <svg class="menu-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                     </a>
                 </div>
+                </section>
+
+                <section class="ajustes" aria-labelledby="tituloApariencia">
+                    <h3 class="m-title ajustes-titulo" id="tituloApariencia">Apariencia</h3>
+                    <div class="menu-list">
+                        <button type="button" class="menu-row" id="temaMenu" role="switch" aria-checked="false" onclick="toggleTheme(event)">
+                            <span class="menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+                            <span class="menu-text"><b>Modo oscuro</b><small id="temaMenuSub"></small></span>
+                            <span class="bio-switch" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </section>
 
                 <button type="button" class="btn-salir" onclick="abrirLogout()">Cerrar sesión</button>
-
-                <div class="app-footer" style="padding:0;border:0">
-<!-- Aclaraciones importantes -->
-            <div class="p-4 sm:p-5 rounded-2xl bg-amber-500/[0.06] border border-amber-500/[0.15]">
-                <div class="flex gap-3 items-start">
-                    <div class="flex-shrink-0 mt-0.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-                            <line x1="12" y1="9" x2="12" y2="13"/>
-                            <line x1="12" y1="17" x2="12.01" y2="17"/>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[11px] font-black uppercase tracking-wider text-amber-400 mb-2">Aclaraciones importantes</p>
-                        <ul class="space-y-1.5">
-                            <li class="text-[11px] text-slate-400 leading-relaxed flex gap-2">
-                                <span class="text-amber-500/60 flex-shrink-0">•</span>
-                                <span>Los puntos <b class="text-slate-300">no tienen valor en dinero</b> y no pueden cambiarse por efectivo bajo ninguna circunstancia.</span>
-                            </li>
-                            <li class="text-[11px] text-slate-400 leading-relaxed flex gap-2">
-                                <span class="text-amber-500/60 flex-shrink-0">•</span>
-                                <span>Solo se acredita <b class="text-slate-300">una carga por día</b> por cuenta, sin excepciones.</span>
-                            </li>
-                            <li class="text-[11px] text-slate-400 leading-relaxed flex gap-2">
-                                <span class="text-amber-500/60 flex-shrink-0">•</span>
-                                <span>Los premios están <b class="text-slate-300">sujetos a disponibilidad</b>. Más que Burgers puede modificar el catálogo sin aviso previo.</span>
-                            </li>
-                            <li class="text-[11px] text-slate-400 leading-relaxed flex gap-2">
-                                <span class="text-amber-500/60 flex-shrink-0">•</span>
-                                <span>Tu PIN es <b class="text-slate-300">personal e intransferible</b>. No lo compartas. El local no se responsabiliza por usos no autorizados.</span>
-                            </li>
-                            <li class="text-[11px] text-slate-400 leading-relaxed flex gap-2">
-                                <span class="text-amber-500/60 flex-shrink-0">•</span>
-                                <span>El canje debe realizarse <b class="text-slate-300">antes de pagar</b>, mostrando esta pantalla en caja.</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-                </div>
 
                 <p class="text-center text-[10px] text-slate-700 font-medium pt-2">© Más que Burgers · Programa de puntos</p>
             </div>
@@ -2944,6 +2984,38 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
             </div>
         </div>
 
+        <!-- ═════════════ VISTA: COMPROBANTE ═════════════ -->
+        <div id="vista-comprobante" class="vista">
+            <div class="vista-narrow comp-vista">
+                <button type="button" class="back-btn" onclick="cerrarComprobante()" aria-label="Volver">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+
+                <div class="comp-card">
+                <div class="comp-head">
+                    <span class="comp-ico" id="detIco" aria-hidden="true"></span>
+                    <p class="comp-pts" id="detPuntos"></p>
+                    <h2 class="comp-desc" id="detDesc"></h2>
+                    <p class="comp-tipo" id="detTipo"></p>
+                    <p class="comp-fecha" id="detFecha"></p>
+                    <p class="comp-estado" id="detEstado"></p>
+                </div>
+
+                <button type="button" class="comp-share" id="btnCompartirComprobante" onclick="descargarComprobante()">Compartir comprobante</button>
+                <p class="comp-aviso" id="compAviso" role="status"></p>
+
+                <div class="comp-dato">
+                    <div><p class="comp-lbl">Titular</p><p class="comp-val" id="detNombre"></p></div>
+                    <button type="button" class="comp-copy" onclick="copiarDato(this, 'detNombre')" aria-label="Copiar titular"></button>
+                </div>
+                <div class="comp-dato">
+                    <div><p class="comp-lbl">ID de transacción</p><p class="comp-val" id="detTx"></p></div>
+                    <button type="button" class="comp-copy" onclick="copiarDato(this, 'detTx')" aria-label="Copiar ID de transacción"></button>
+                </div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <!-- ═════ NAV FLOTANTE MOBILE ═════ -->
@@ -2965,28 +3037,55 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
 
 </div>
 
-<!-- MODAL COMPROBANTE · Ticket gourmet -->
+<!-- COMPROBANTE: estilos del detalle y plantilla de la imagen -->
 <style>
-#comprobanteOverlay {
-    --tk-notch: var(--bg); /* color de las muescas = color del fondo oscurecido detrás del ticket */
-    position: fixed; inset: 0; z-index: 100000;
-    background: var(--scrim);
-    display: flex; align-items: center; justify-content: center;
-    padding: 16px; overflow-y: auto;
-    opacity: 0; pointer-events: none;
-    transition: opacity .28s ease;
-}
-:root[data-theme="light"] #comprobanteOverlay { --tk-notch: #7e7e84; } /* en claro el fondo se ve gris por el scrim */
-#comprobanteOverlay.open { opacity: 1; pointer-events: all; }
+/* Pantalla de detalle */
+.comp-vista { padding-bottom: 8px; }
+.comp-head { margin: 28px 0 24px; text-align: left; }
+.comp-ico { width: 72px; height: 72px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); color: var(--text); display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+.comp-ico svg { width: 30px; height: 30px; }
+.comp-ico.anulado { background: rgba(244,63,94,.14); color: #f43f5e; }
+.comp-pts { margin: 0; font-size: 38px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text); }
+.comp-desc { margin: 6px 0 0; font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+.comp-tipo, .comp-fecha { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.comp-fecha { margin-top: 8px; }
+.comp-estado { display: flex; align-items: center; gap: 7px; margin: 10px 0 0; font-size: 15px; font-weight: 600; color: var(--ok); }
+.comp-estado svg { width: 20px; height: 20px; }
+.comp-estado.anulado { color: #f43f5e; }
+.comp-share { width: 100%; min-height: 54px; border: 0; border-radius: 16px; background: var(--cta-bg); color: var(--cta-fg); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform .12s, opacity .2s; }
+.comp-share:active { transform: scale(.98); }
+.comp-share:disabled { opacity: .7; cursor: default; }
+.comp-aviso { min-height: 18px; margin: 8px 0 0; font-size: 12px; font-weight: 600; text-align: center; color: var(--muted); }
+.comp-dato { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+.comp-dato > div { min-width: 0; }
+.comp-lbl { margin: 0; font-size: 13px; color: var(--muted); }
+.comp-val { margin: 2px 0 0; font-size: 16px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.comp-copy { flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: var(--accent-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.comp-copy:hover, .comp-copy:active { background: var(--subtle); }
 
-#comprobantePanel {
-    width: 100%; max-width: 390px; margin: auto;
-    display: flex; flex-direction: column; gap: 14px;
-    transform: translateY(18px) scale(.96);
-    transition: transform .38s cubic-bezier(.22, 1, .36, 1);
+/* PC: tarjeta centrada y todo en tamaño más chico (en el celular no cambia nada) */
+@media (min-width: 1024px) {
+    .comp-vista { max-width: 620px; }
+    .comp-card { margin-top: 14px; padding: 28px 32px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+    .comp-head { margin: 0 0 22px; }
+    .comp-ico { width: 56px; height: 56px; margin-bottom: 16px; }
+    .comp-ico svg { width: 22px; height: 22px; }
+    .comp-pts { font-size: 28px; }
+    .comp-desc { margin-top: 4px; font-size: 17px; }
+    .comp-tipo, .comp-fecha { font-size: 13px; }
+    .comp-fecha { margin-top: 4px; }
+    .comp-estado { font-size: 13px; }
+    .comp-estado svg { width: 17px; height: 17px; }
+    .comp-share { min-height: 44px; border-radius: 10px; font-size: 13px; }
+    .comp-dato { padding: 10px 0; }
+    .comp-lbl { font-size: 12px; }
+    .comp-val { font-size: 14px; }
+    .comp-copy { width: 36px; height: 36px; }
+    .comp-copy svg { width: 17px; height: 17px; }
 }
-#comprobanteOverlay.open #comprobantePanel { transform: none; }
 
+/* Plantilla de la imagen que se descarga: fuera de la pantalla, no se ve */
+#comprobantePlantilla { position: fixed; left: -10000px; top: 0; width: 390px; pointer-events: none; }
 #comprobanteCaptura {
     background: var(--surface);
     color: var(--text);
@@ -3000,18 +3099,12 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
 .mqb-tk-logo-wrap { flex: 1 1 0; min-width: 0; display: flex; align-items: center; }
 .mqb-tk-logo { height: 34px; width: auto; max-width: 100%; object-fit: contain; object-position: left center; display: block; }
 
-.mqb-tk-badge {
-    /* nowrap + sin letter-spacing: html2canvas mide el texto más ancho y partía el chip en dos renglones */
-    display: inline-flex; align-items: center; gap: 6px;
-    flex-shrink: 0; white-space: nowrap;
-    padding: 6px 12px; border-radius: 999px;
-    font-size: 11px; font-weight: 700; line-height: 1.2;
-    background: rgba(16, 185, 129, .14); color: var(--ok);
-}
+.mqb-tk-badge { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--ok); }
 .mqb-tk-badge span { white-space: nowrap; }
-.mqb-tk-badge i { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: currentColor; display: block; }
-#comprobanteCaptura[data-estado="canje"] .mqb-tk-badge { background: var(--accent-tint); color: var(--accent-ink); }
-#comprobanteCaptura[data-estado="anulado"] .mqb-tk-badge { background: rgba(244, 63, 94, .14); color: var(--bad); }
+.mqb-tk-badge svg { display: none; flex-shrink: 0; }
+#comprobanteCaptura[data-estado="suma"] .tk-suma, #comprobanteCaptura[data-estado="canje"] .tk-canje, #comprobanteCaptura[data-estado="anulado"] .tk-anulado { display: block; }
+#comprobanteCaptura[data-estado="canje"] .mqb-tk-badge { color: var(--accent-ink); }
+#comprobanteCaptura[data-estado="anulado"] .mqb-tk-badge { color: var(--bad); }
 
 .mqb-tk-hero { padding: 6px 24px 24px; text-align: center; }
 .mqb-tk-pts-row { display: inline-flex; align-items: baseline; justify-content: center; gap: 6px; }
@@ -3022,20 +3115,12 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
     color: var(--ok) !important;
 }
 #comprobanteCaptura[data-estado="canje"] #compPuntos { color: var(--accent-ink) !important; }
-#comprobanteCaptura[data-estado="anulado"] #compPuntos { color: var(--bad) !important; text-decoration: line-through; }
+#comprobanteCaptura[data-estado="anulado"] #compPuntos { color: var(--bad) !important; }
 .mqb-tk-pts-unit { font-size: 14px; font-weight: 800; color: var(--muted); letter-spacing: .06em; }
 #compOperacion { margin: 10px 0 0; font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
 
 /* Separador troquelado con muescas laterales */
-.mqb-tk-cut { position: relative; height: 24px; display: flex; align-items: center; padding: 0 18px; }
-.mqb-tk-cut::before, .mqb-tk-cut::after {
-    content: ""; position: absolute; top: 50%; margin-top: -12px;
-    width: 24px; height: 24px; border-radius: 50%;
-    background: var(--tk-notch);
-    border: 1px solid var(--line);
-}
-.mqb-tk-cut::before { left: -13px; }
-.mqb-tk-cut::after  { right: -13px; }
+.mqb-tk-cut { position: relative; height: 24px; display: flex; align-items: center; padding: 0 22px; }
 .mqb-tk-dash { width: 100%; border-top: 1.5px dashed var(--line); }
 
 .mqb-tk-body { padding: 12px 22px 22px; display: flex; flex-direction: column; gap: 12px; }
@@ -3048,52 +3133,35 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
     background: var(--surface-2); border: 1px dashed var(--line);
     border-radius: 16px; padding: 11px 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    cursor: pointer; transition: background .15s ease;
 }
-.mqb-tk-tx:hover { background: var(--subtle); }
-.mqb-tk-tx:active { transform: scale(.99); }
 #compTx { margin: 2px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: var(--accent-ink); }
-.mqb-tk-copy-pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 5px 10px; border-radius: 999px;
-    background: var(--surface); color: var(--text-2);
-    font-size: 10.5px; font-weight: 600; flex-shrink: 0;
-}
-
 .mqb-tk-foot { text-align: center; padding-top: 4px; font-size: 10.5px; font-weight: 600; color: var(--text-3); }
 
-/* Acciones inferiores (fuera de la captura) */
-.mqb-comp-actions { display: flex; gap: 10px; width: 100%; }
-.mqb-comp-btn-volver {
-    flex: 1; padding: 14px; border-radius: 999px;
-    border: 1px solid var(--line); background: var(--surface); color: var(--text-2);
-    font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
-    transition: background .2s, transform .12s;
-}
-.mqb-comp-btn-volver:active { transform: scale(.97); }
-#btnCopiarComprobante {
-    flex: 2; padding: 14px; border-radius: 999px; border: 0;
-    background: var(--cta-bg); color: var(--cta-fg);
-    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    transition: transform .12s, opacity .2s;
-}
-#btnCopiarComprobante:active { transform: scale(.97); }
-#btnCopiarComprobante:disabled { opacity: .7; cursor: default; }
-#compMensaje {
-    text-align: center; font-size: 12px; font-weight: 700;
-    background: var(--surface); border: 1px solid var(--line);
-    color: var(--ok); border-radius: 14px; padding: 9px 12px;
-}
-#compMensaje.hidden { display: none; }
-@media (prefers-reduced-motion: reduce) { #comprobanteOverlay, #comprobantePanel { transition: none; } }
+
+/* Imagen vertical, proporción de pantalla de celular (390 x 693 → 1170 x 2079 px) */
+#comprobantePlantilla #comprobanteCaptura { min-height: 693px; display: flex; flex-direction: column; border-radius: 0 !important; border: 0 !important; }
+#comprobantePlantilla .mqb-tk-top { flex-direction: column; gap: 22px; padding: 40px 24px 0; }
+#comprobantePlantilla .mqb-tk-logo-wrap { flex: none; justify-content: center; }
+#comprobantePlantilla .mqb-tk-logo { height: 92px; }
+#comprobantePlantilla .mqb-tk-badge { font-size: 18px; }
+#comprobantePlantilla .mqb-tk-badge svg { width: 22px; height: 22px; }
+#comprobantePlantilla .mqb-tk-hero { padding: 30px 24px 22px; }
+#comprobantePlantilla #compPuntos { font-size: 72px; }
+#comprobantePlantilla .mqb-tk-pts-unit { font-size: 20px; }
+#comprobantePlantilla #compOperacion { margin-top: 16px; font-size: 22px; }
+#comprobantePlantilla .mqb-tk-body { flex: 1; padding: 14px 24px 30px; }
+#comprobantePlantilla .mqb-tk-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#comprobantePlantilla .mqb-tk-box, #comprobantePlantilla .mqb-tk-tx { padding: 15px 18px; }
+#comprobantePlantilla .mqb-tk-lbl { font-size: 11.5px; }
+#comprobantePlantilla .mqb-tk-val { font-size: 17px; }
+#comprobantePlantilla #compTx { font-size: 17px; }
+#comprobantePlantilla .mqb-tk-foot { margin-top: auto; padding-top: 18px; font-size: 12.5px; }
 </style>
-<div id="comprobanteOverlay" onclick="if(event.target === this) cerrarComprobante()">
-    <div id="comprobantePanel">
+<div id="comprobantePlantilla" aria-hidden="true" inert>
         <div id="comprobanteCaptura" data-estado="suma">
             <div class="mqb-tk-top">
                 <div class="mqb-tk-logo-wrap"><img src="https://imagedelivery.net/ut8GNCA1obOu4JnXrJ_J9Q/e7b59903-06e0-48f8-1bb1-71bd6da8a800/public" crossorigin="anonymous" alt="Más que Burgers" class="mqb-tk-logo"></div>
-                <span class="mqb-tk-badge"><i></i><span id="compEstadoTxt">Puntos acreditados</span></span>
+                <span class="mqb-tk-badge"><svg class="tk-suma" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg><svg class="tk-canje" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><svg class="tk-anulado" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg><span id="compEstadoTxt">Puntos acreditados</span></span>
             </div>
 
             <div class="mqb-tk-hero">
@@ -3115,38 +3183,22 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
                         <p class="mqb-tk-val" id="compNombre"></p>
                     </div>
                     <div class="mqb-tk-box">
-                        <p class="mqb-tk-lbl">Fecha y hora</p>
+                        <p class="mqb-tk-lbl">Fecha</p>
                         <p class="mqb-tk-val" id="compFecha"></p>
                     </div>
                 </div>
 
-                <div class="mqb-tk-tx" id="compTxBox" role="button" tabindex="0" title="Tocar para copiar ID">
+                <div class="mqb-tk-tx">
                     <div class="min-w-0">
                         <p class="mqb-tk-lbl">ID de transacción</p>
                         <p id="compTx"></p>
                     </div>
-                    <!-- data-html2canvas-ignore: el "Copiar" no sale en la imagen que se comparte -->
-                    <span class="mqb-tk-copy-pill" data-html2canvas-ignore="true">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <span id="compTxCopyLbl">Copiar</span>
-                    </span>
                 </div>
 
                 <p class="mqb-tk-foot">Más que Burgers · Sumá puntos en cada pedido</p>
             </div>
         </div>
 
-        <div id="compMensaje" class="hidden"></div>
-        <div class="mqb-comp-actions">
-            <button type="button" onclick="cerrarComprobante()" class="mqb-comp-btn-volver">Volver</button>
-            <button type="button" id="btnCopiarComprobante" onclick="copiarComprobante()">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-                <span id="btnCopiarComprobanteText">Descargar imagen</span>
-            </button>
-        </div>
-    </div>
 </div>
 <script>
 (function () {
@@ -3154,8 +3206,6 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
     var ptsEl = document.getElementById('compPuntos');
     var opEl  = document.getElementById('compOperacion');
     var stEl  = document.getElementById('compEstadoTxt');
-    var txBox = document.getElementById('compTxBox');
-    var txLbl = document.getElementById('compTxCopyLbl');
     if (!cap || !ptsEl || !opEl) return;
 
     // Estado (suma / canje / anulado) a partir de lo que escribe abrirComprobante();
@@ -3164,9 +3214,11 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
         var ptsTxt = (ptsEl.textContent || '').trim();
         var opTxt  = (opEl.textContent || '').trim();
         var anulado = /\banul/i.test(opTxt);
-        var esCanje = !anulado && ptsTxt.charAt(0) === '-';
+        var resta = /^[-−]/.test(ptsTxt);
+        var descuento = !anulado && resta && /descuent|ajuste|resta/i.test(opTxt);
+        var esCanje = !anulado && resta;
         cap.setAttribute('data-estado', anulado ? 'anulado' : esCanje ? 'canje' : 'suma');
-        if (stEl) stEl.textContent = anulado ? 'Operación anulada' : esCanje ? 'Canje aprobado' : 'Puntos acreditados';
+        if (stEl) stEl.textContent = anulado ? 'Operación anulada' : descuento ? 'Puntos descontados' : esCanje ? 'Canje aprobado' : 'Puntos acreditados';
     }
 
     var obs = new MutationObserver(syncEstado);
@@ -3174,76 +3226,99 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
     obs.observe(opEl,  { childList: true, characterData: true, subtree: true });
     syncEstado();
 
-    function copiarId() {
-        var code = (document.getElementById('compTx').textContent || '').trim();
-        if (!code) return;
+    var ICO_COPIAR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    var ICO_LISTO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+    document.querySelectorAll('.comp-copy').forEach(function (b) { b.innerHTML = ICO_COPIAR; });
+
+    window.copiarDato = function (btn, id) {
+        var texto = (document.getElementById(id).textContent || '').trim();
+        if (!texto) return;
         var ta = document.createElement('textarea');
-        ta.value = code;
+        ta.value = texto;
         ta.style.position = 'fixed'; ta.style.opacity = '0';
         document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
         document.body.removeChild(ta);
-        if (txLbl) {
-            txLbl.textContent = '¡Copiado!';
-            setTimeout(function () { txLbl.textContent = 'Copiar'; }, 1800);
-        }
-    }
-    // Descargar el comprobante como imagen PNG (reemplaza al "compartir" de app.js)
-    window.copiarComprobante = async function () {
-        var btn = document.getElementById('btnCopiarComprobante');
-        var span = document.getElementById('btnCopiarComprobanteText');
-        var msg = document.getElementById('compMensaje');
-        var original = 'Descargar imagen';
-        function aviso(ok, txt) {
-            msg.innerHTML = '<span style="color:var(--' + (ok ? 'ok' : 'bad') + ')">' + txt + '</span>';
-            msg.classList.remove('hidden');
-        }
-        function reponer(ms) {
-            setTimeout(function () {
-                span.innerText = original;
-                btn.disabled = false;
-                setTimeout(function () { msg.classList.add('hidden'); }, 2000);
-            }, ms);
-        }
-        span.innerText = 'Generando...';
-        btn.disabled = true;
-        msg.classList.add('hidden');
+        if (!ok) return;
+        btn.innerHTML = ICO_LISTO;
+        setTimeout(function () { btn.innerHTML = ICO_COPIAR; }, 1800);
+    };
+
+    // ── Imagen del comprobante ──
+    // Se arma recién al tocar el botón: hacerlo al abrir la pantalla la demoraba.
+    var turno = 0;
+
+    async function generar(miTurno) {
+        await cargarHtml2Canvas();
+        var logo = cap.querySelector('img');
+        if (logo && logo.decode) await logo.decode().catch(function () {});
+        if (miTurno !== turno) return null;
+        // Tailwind pone las imágenes en display:block y eso hace que html2canvas
+        // dibuje todo el texto más abajo. Se corrige solo mientras se genera la imagen.
+        var ajuste = document.createElement('style');
+        ajuste.textContent = 'img { display: inline-block !important; }';
+        document.head.appendChild(ajuste);
         try {
-            await cargarHtml2Canvas();
             var canvas = await html2canvas(cap, {
                 backgroundColor: getComputedStyle(cap).backgroundColor,
                 scale: 3,
-                useCORS: true
+                useCORS: true,
+                // Solo se copia la plantilla, no el resto de la página (es mucho más rápido)
+                ignoreElements: function (el) {
+                    return document.body.contains(el) && el.tagName !== 'STYLE' && el.tagName !== 'LINK' && !el.contains(cap) && !cap.contains(el);
+                }
             });
-            var blob = await new Promise(function (ok) { canvas.toBlob(ok, 'image/png'); });
-            if (!blob) throw new Error('Sin imagen');
-            var id = (document.getElementById('compTx').textContent || '').trim().replace(/[^\w-]+/g, '');
-            var url = URL.createObjectURL(blob);
-            var a = document.createElement('a');
-            a.href = url;
-            a.download = 'comprobante-' + (id || 'mqb') + '.png';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-            aviso(true, '¡Imagen descargada!');
-            span.innerText = '¡Listo!';
-            reponer(2000);
-        } catch (err) {
-            console.error('Error al descargar el comprobante:', err);
-            aviso(false, 'No se pudo generar la imagen.');
-            span.innerText = original;
-            btn.disabled = false;
-            setTimeout(function () { msg.classList.add('hidden'); }, 3000);
-        }
+        } finally { ajuste.remove(); }
+        var blob = await new Promise(function (ok) { canvas.toBlob(ok, 'image/png'); });
+        if (!blob) throw new Error('Sin imagen');
+        var id = (document.getElementById('compTx').textContent || '').trim().replace(/[^\w-]+/g, '');
+        return new File([blob], 'comprobante-' + (id || 'mqb') + '.png', { type: 'image/png' });
+    }
+
+    // Al abrir un comprobante solo se reinicia el botón y se va bajando la librería
+    window.prepararComprobante = function () {
+        turno++;
+        document.getElementById('compAviso').textContent = '';
+        document.getElementById('btnCompartirComprobante').disabled = false;
+        document.getElementById('btnCompartirComprobante').textContent = 'Compartir comprobante';
+        cargarHtml2Canvas().catch(function () {});
     };
 
-    if (txBox) {
-        txBox.addEventListener('click', copiarId);
-        txBox.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copiarId(); }
-        });
+    function descargar(f) {
+        var url = URL.createObjectURL(f);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = f.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
     }
+
+    window.descargarComprobante = async function () {
+        var btn = document.getElementById('btnCompartirComprobante');
+        var aviso = document.getElementById('compAviso');
+        var miTurno = turno;
+        aviso.textContent = '';
+        btn.disabled = true;
+        btn.textContent = 'Preparando...';
+        try {
+            // Deja que se dibuje "Preparando..." antes de armar la imagen
+            await new Promise(function (ok) { requestAnimationFrame(function () { setTimeout(ok); }); });
+            var f = await generar(miTurno);
+            if (!f || miTurno !== turno) return;
+            btn.disabled = false;
+            btn.textContent = 'Compartir comprobante';
+            descargar(f);
+            aviso.textContent = '¡Imagen descargada!';
+        } catch (e) {
+            console.error('Error al descargar el comprobante:', e);
+            btn.disabled = false;
+            btn.textContent = 'Compartir comprobante';
+            aviso.textContent = 'No se pudo generar la imagen. Probá de nuevo.';
+        }
+    };
 })();
 </script>
 
@@ -3441,66 +3516,32 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
 </div>
 <!-- MODAL CANJE -->
 <div id="canjeOverlay" onclick="if(event.target===this) cerrarCanje()">
-    <div id="canjePanel">
+    <div id="canjePanel" role="dialog" aria-modal="true" aria-labelledby="canjeNombre">
+        <div class="sheet-grip"></div>
+        <button type="button" class="sheet-close cj-x" onclick="cerrarCanje()" aria-label="Cerrar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
 
-        <!-- Header -->
-        <div class="canje-header">
-            <div id="canjeThumb" style="width:46px;height:46px;flex-shrink:0;border-radius:13px;background:linear-gradient(135deg,#1e3a8a,#020617);border:1px solid rgba(37,99,235,0.3);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px"></div>
-            <div style="flex:1;min-width:0">
-                <div id="canjeNombre" style="font-size:15px;font-weight:900;color:#f1f5f9;letter-spacing:-0.01em;line-height:1.2"></div>
-                <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
-                    <div id="canjeCategoria" style="font-size:9px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.08em"></div>
-                    <span style="color:#334155;font-size:9px">·</span>
-                    <div style="display:inline-flex;align-items:center;background:rgba(37,99,235,0.12);border:1px solid rgba(37,99,235,0.25);border-radius:999px;padding:2px 8px">
-                        <span id="canjePts" style="font-size:9px;font-weight:900;color:#60a5fa;text-transform:uppercase;letter-spacing:0.06em"></span>
-                    </div>
-                </div>
-            </div>
-            <button class="canje-header-close" onclick="cerrarCanje()">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
+        <div class="cj-producto">
+            <div id="canjeThumb"></div>
+            <h3 id="canjeNombre"></h3>
+            <p id="canjeCategoria"></p>
         </div>
 
-        <div class="canje-body">
+        <dl class="cj-cuenta">
+            <div><dt>Tus puntos</dt><dd id="canjeSaldo"></dd></div>
+            <div><dt>Este canje</dt><dd id="canjePts"></dd></div>
+            <div class="cj-total"><dt>Te quedarían</dt><dd id="canjeResto"></dd></div>
+        </dl>
 
-            <!-- Aviso -->
-            <div class="canje-aviso verde">
-                <div class="canje-aviso-icon">✓</div>
-                <div>
-                    <div class="canje-aviso-title">¡Tenés los puntos!</div>
-                    <div class="canje-aviso-text">Presentá esta pantalla en caja antes de pagar, o coordiná por WhatsApp.</div>
-                </div>
-            </div>
+        <p class="cj-ayuda">Mostrá esta pantalla en caja <b>antes de pagar</b>, o pedilo por WhatsApp.</p>
 
-            <!-- Opciones -->
-            <div class="canje-opciones">
-                <div class="canje-opcion">
-                    <div class="canje-opcion-icon" style="background:rgba(37,99,235,0.1)">🏪</div>
-                    <div>
-                        <div class="canje-opcion-title">Venir al local</div>
-                        <div class="canje-opcion-sub">Mostrá esta pantalla en caja. El cajero descuenta los puntos al instante.</div>
-                    </div>
-                </div>
-                <div class="canje-opcion">
-                    <div class="canje-opcion-icon" style="background:rgba(37,211,102,0.08)">💬</div>
-                    <div>
-                        <div class="canje-opcion-title">Pedir por WhatsApp</div>
-                        <div class="canje-opcion-sub">Tocá el botón de abajo para coordinar tu pedido.</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Botones -->
-            <div class="canje-btns">
-                <button id="canjeBtnWa" class="canje-btn-wa">
-                    <div class="wa-badge">
+        <button type="button" id="canjeBtnWa" class="cj-wa">
+            <div class="wa-badge">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
                     </div>
-                    Pedir por WhatsApp
-                </button>
-            </div>
-
-        </div>
+            Pedir por WhatsApp
+        </button>
     </div>
 </div>
 
@@ -3637,6 +3678,18 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
         <p class="mqb-auth-sub" id="mqbAuthSub">Preparando tu tarjeta de puntos</p>
     </div>
 </div>
+<script>
+(function () {
+    var raiz = document.documentElement;
+    function sincronizar() {
+        var oscuro = raiz.getAttribute('data-theme') !== 'light';
+        document.getElementById('temaMenu').setAttribute('aria-checked', String(oscuro));
+        document.getElementById('temaMenuSub').textContent = oscuro ? 'Activado' : 'Desactivado';
+    }
+    new MutationObserver(sincronizar).observe(raiz, { attributes: true, attributeFilter: ['data-theme'] });
+    sincronizar();
+})();
+</script>
 <script src="app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
 <script src="notificaciones.js"></script>
@@ -3875,6 +3928,8 @@ function obtenerSaludo() {
             return null;
         }
         var t = String(f).trim();
+        var solo = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (solo) return new Date(+solo[1], solo[2] - 1, +solo[3]);
         if (/^\d{4}-\d{2}-\d{2}/.test(t)) { var iso = new Date(t); return isNaN(iso) ? null : iso; }
         var m = t.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?:[,\sT]+(\d{1,2}):(\d{2}))?/);
         if (m) {
@@ -3884,9 +3939,13 @@ function obtenerSaludo() {
         var d = new Date(t);
         return isNaN(d) ? null : d;
     }
-    function actHora(d) {
-        return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-    }
+    // Solo Día/Mes/Año
+    window.mqbFecha = function (f) {
+        var d = actParseFecha(f);
+        if (!d || isNaN(d)) return f || '';
+        var dos = function (n) { return ('0' + n).slice(-2); };
+        return dos(d.getDate()) + '/' + dos(d.getMonth() + 1) + '/' + d.getFullYear() ;
+    };
     function actEtiquetaDia(d) {
         var base = d.getDate() + ' de ' + MESES[d.getMonth()];
         return d.getFullYear() !== new Date().getFullYear() ? base + ' de ' + d.getFullYear() : base;
@@ -3914,7 +3973,7 @@ function obtenerSaludo() {
             if (actFiltro === 'suma' && !suma) return;
             if (actFiltro === 'resta' && suma) return;
             var sub = anulado ? 'Operación anulada' : (suma ? 'Puntos acreditados' : 'Canje de premio');
-            if (q && (String(h.descripcion || '') + ' ' + sub + ' ' + String(h.fecha || '') + ' ' + h.puntos).toLowerCase().indexOf(q) === -1) return;
+            if (q && (String(h.descripcion || '') + ' ' + sub + ' ' + String(h.fecha || '') + ' ' + mqbFecha(h.fecha) + ' ' + h.puntos).toLowerCase().indexOf(q) === -1) return;
             items.push({ h: h, index: index, suma: suma, anulado: anulado, sub: sub, d: actParseFecha(h.fecha) });
         });
 
@@ -3939,13 +3998,11 @@ function obtenerSaludo() {
         container.innerHTML = grupos.map(function (g) {
             return '<div class="act-group"><p class="act-fecha">' + actEsc(g.label) + '</p><div class="act-card">' +
                 g.items.map(function (it) {
-                    var hora = it.d ? actHora(it.d) : '';
                     var monto = (it.suma ? '+' : '- ') + Math.abs(it.h.puntos).toLocaleString('es-AR') + ' pts';
                     return '<div class="act-row" onclick="abrirComprobante(' + it.index + ')">' +
-                        '<span class="act-hora">' + (hora || '') + '</span>' +
                         '<span class="act-ico' + (it.anulado ? ' anulado' : '') + '">' + (it.anulado ? ICO_ANULADO : (it.suma ? ICO_SUMA : ICO_RESTA)) + '</span>' +
                         '<div class="act-txt"><b>' + actEsc(it.h.descripcion) + '</b>' +
-                            '<small>' + it.sub + (hora ? '<span class="act-inline"> · ' + hora + '</span>' : '') + '</small></div>' +
+                            '<small>' + it.sub + '</small></div>' +
                         '<span class="act-estado' + (it.anulado ? ' anulado' : '') + '">' + (it.anulado ? ICO_ANULADO + 'Anulado' : ICO_OK + 'Aprobado') + '</span>' +
                         '<span class="act-monto' + (it.suma ? ' pos' : '') + '">' + monto + '</span>' +
                     '</div>';
@@ -4040,12 +4097,12 @@ function obtenerSaludo() {
             const puede = usuarioActual.puntos >= costoCanje;
             const tieneImagen = p.imagen && p.imagen.trim() !== '';
             const div = document.createElement('div');
-            div.className = 'premio-item glass p-3 sm:p-5 rounded-2xl flex flex-col justify-between gap-3 transition-all hover:bg-white/[0.04]';
+            div.className = 'premio-item glass p-3 sm:p-5 rounded-2xl flex flex-col justify-between gap-3 transition-colors hover:bg-white/[0.04]';
             if (i >= PREMIOS_LIMITE) div.style.display = 'none';
             div.innerHTML = `
                 <div class="flex gap-3 items-start">
                     <div class="w-12 h-12 sm:w-16 sm:h-16 flex-shrink-0 overflow-hidden rounded-xl border border-white/10 bg-slate-800 flex items-center justify-center">
-                        ${tieneImagen ? `<img src="${p.imagen}" alt="${p.nombre}" class="w-full h-full object-cover" onerror="imgFallback(this)">` : fallbackSVG}
+                        ${tieneImagen ? `<img src="${p.imagen}" alt="${p.nombre}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="imgFallback(this)">` : fallbackSVG}
                     </div>
                     <div class="min-w-0">
                         <h4 class="font-bold text-xs sm:text-sm text-white leading-tight">${p.nombre}</h4>
@@ -4181,7 +4238,7 @@ function obtenerSaludo() {
                 <div class="gana-item flex items-center gap-3 px-4 py-3 hover:bg-white/[0.03] transition-colors"${oculto ? ' style="display:none"' : ''}>
                     <div class="w-9 h-9 flex-shrink-0 overflow-hidden rounded-xl border border-white/10 bg-slate-800 flex items-center justify-center">
                         ${tieneImagen
-                            ? `<img src="${p.imagen}" alt="${p.nombre}" class="w-full h-full object-cover" onerror="imgFallback(this)">`
+                            ? `<img src="${p.imagen}" alt="${p.nombre}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="imgFallback(this)">`
                             : fallbackSVG
                         }
                     </div>
@@ -4274,7 +4331,7 @@ function obtenerSaludo() {
         // Actualización obligatoria, pero espera su turno: primero el inicio de sesión
         // y que el usuario cierre las ventanas emergentes
         const VENTANAS = '#nuevaAppOverlay.open, .adm-overlay.open, .sheet-overlay.open, #tycOverlay.open, #promoMundialOverlay.open, #canjeOverlay.open, ' +
-            '#comprobanteOverlay.open, #logoutOverlay.open, #howToInstallOverlay.open, #mqbInstallBanner.open, #mqbBioHud.active';
+            '#vista-comprobante.activa, #logoutOverlay.open, #howToInstallOverlay.open, #mqbInstallBanner.open, #mqbBioHud.active';
         let pendiente = null, segundosLibre = 0, reloj = null;
 
         function libre() {
@@ -4375,7 +4432,7 @@ function obtenerSaludo() {
                 if (navigator.serviceWorker.controller) revisarArchivos();
             };
             buscar();
-            setInterval(buscar, 5000);    // con la app abierta, revisa cada 5 segundos
+            setInterval(buscar, 60000);   // con la app abierta, revisa cada 1 minuto
             window.addEventListener('focus', buscar);    // al volver a la ventana (PC)
             window.addEventListener('online', buscar);   // al recuperar internet
 
@@ -4741,9 +4798,6 @@ function obtenerSaludo() {
                     <svg class="sheet-opt-chev" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
             </div>
-            <div class="sheet-btns">
-                <button type="button" class="sheet-ghost" onclick="cerrarAyuda()">Cerrar</button>
-            </div>
         </div>
 
         <div class="ayuda-vista ayuda-como">
@@ -4800,7 +4854,7 @@ function obtenerSaludo() {
 <script>
 (function () {
     // ── Router de vistas: #inicio · #canjes · #sumar · #mas ──
-    var VISTAS = ['inicio', 'canjes', 'sumar', 'mas', 'actividad'];
+    var VISTAS = ['inicio', 'canjes', 'sumar', 'mas', 'actividad', 'comprobante'];
     var PADRE  = {}; // sub-pantallas que resaltan otra pestaña (Actividad no resalta ninguna)
     var ALIAS  = { seccionPremios: 'canjes', seccionGana: 'sumar', cuenta: 'mas' };
     var actual = null;
@@ -4817,17 +4871,23 @@ function obtenerSaludo() {
         document.querySelectorAll('[data-nav]').forEach(function (b) {
             b.classList.toggle('active', b.getAttribute('data-nav') === (PADRE[nombre] || nombre));
         });
-        if (actual !== nombre) window.scrollTo(0, 0);
+        // Al volver del comprobante se recupera el lugar de la lista donde estaba
+        if (actual !== nombre) {
+            var vuelve = actual === 'comprobante' && window.compOrigen && window.compOrigen.vista === nombre;
+            window.scrollTo(0, vuelve ? window.compOrigen.scroll : 0);
+        }
         actual = nombre;
     }
     function mostrar(nombre) {
         nombre = normalizar(nombre);
+        // Si se recarga la página en el comprobante no hay movimiento elegido: va a Actividad
+        if (nombre === 'comprobante' && !window.compOrigen) {
+            nombre = 'actividad';
+            history.replaceState(null, '', '#actividad');
+        }
         var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         // Cruce suave entre pantallas cuando el navegador lo soporta; si no, queda el fundido por CSS
         var tactil = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-        if (actual !== null && actual !== nombre && document.startViewTransition && !reducir && !tactil) {
-            try { document.startViewTransition(function () { aplicarVista(nombre); }); return; } catch (e) {}
-        }
         aplicarVista(nombre);
     }
     window.irA = function (nombre) {
@@ -4884,7 +4944,7 @@ function obtenerSaludo() {
             return '<div onclick="abrirComprobante(' + i + ')" class="flex justify-between items-center px-4 py-3.5 cursor-pointer transition-colors">' +
                 '<div class="min-w-0">' +
                     '<p class="text-sm font-semibold text-slate-200 leading-tight truncate">' + h.descripcion + '</p>' +
-                    '<p class="text-[10px] text-slate-500 uppercase font-bold mt-0.5">' + h.fecha + '</p>' +
+                    '<p class="text-[10px] text-slate-500 uppercase font-bold mt-0.5">' + mqbFecha(h.fecha) + '</p>' +
                 '</div>' +
                 '<span class="font-black tabular-nums text-sm ml-3 flex-shrink-0 ' + (suma ? 'text-emerald-400' : 'text-rose-400') + '">' +
                     (suma ? '+' : '') + h.puntos +
@@ -4899,23 +4959,42 @@ function obtenerSaludo() {
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', META[t]);
     }
-    window.toggleTheme = function () {
-        var actual = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-        var nuevo = actual === 'light' ? 'dark' : 'light';
+    window.toggleTheme = function (event) {
         var root = document.documentElement;
-        var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (document.startViewTransition && !reducir) {
-            root.classList.add('vt-theme');
-            var t;
-            try { t = document.startViewTransition(function () { aplicarTema(nuevo); }); } catch (e) { t = null; }
-            if (t) {
-                var quitar = function () { root.classList.remove('vt-theme'); };
-                t.finished.then(quitar, quitar);
-            } else { root.classList.remove('vt-theme'); aplicarTema(nuevo); }
-        } else {
-            aplicarTema(nuevo);
+        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        var apply = function () {
+            aplicarTema(next);
+            try { localStorage.setItem('mqb_theme', next); } catch (e) {}
+        };
+
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
+
+        if (!document.startViewTransition) {
+            root.classList.add('tema-suave');
+            apply();
+            setTimeout(function () { root.classList.remove('tema-suave'); }, 450);
+            return;
         }
-        try { localStorage.setItem('mqb_theme', nuevo); } catch (e) {}
+
+        // Con teclado no hay coordenadas: el círculo nace en el centro del botón
+        var x = event && event.clientX, y = event && event.clientY;
+        if (!x && !y) {
+            var r = event && event.currentTarget && event.currentTarget.getBoundingClientRect();
+            x = r ? r.left + r.width / 2 : window.innerWidth / 2;
+            y = r ? r.top + r.height / 2 : window.innerHeight / 2;
+        }
+        var endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+        root.classList.add('vt-theme');
+        var transition = document.startViewTransition(apply);
+        transition.ready.then(function () {
+            root.animate(
+                { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + endRadius + 'px at ' + x + 'px ' + y + 'px)'] },
+                { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+            );
+        }).catch(function () {});
+        var quitar = function () { root.classList.remove('vt-theme'); };
+        transition.finished.then(quitar, quitar);
     };
     aplicarTema(document.documentElement.getAttribute('data-theme') || 'dark');
     // Si el cliente nunca eligió, acompaña el cambio del sistema
