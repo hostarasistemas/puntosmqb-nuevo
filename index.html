@@ -998,26 +998,51 @@
         .m-avatar.m-avatar-sm { width: 36px; height: 36px; font-size: 14px; flex-shrink: 0; }
         .m-avatar { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, var(--accent), #ff9f43); color: #111; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; }
 
+        /* Barra inferior: cápsula de vidrio + botón redondo de Sumar. Los colores siguen el tema */
+        :root {
+            --nav-bg: rgba(28,28,34,.78);
+            --nav-border: rgba(255,255,255,.09);
+            --nav-shadow: 0 14px 34px -8px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);
+            --nav-ink: #e4e4ea;
+            --nav-on-bg: #ffffff;
+            --nav-on-ink: #0b0b0e;
+        }
+        :root[data-theme="light"] {
+            --nav-bg: rgba(250,250,252,.72);
+            --nav-border: rgba(255,255,255,.95);
+            --nav-shadow: 0 14px 34px -10px rgba(20,20,40,.28), 0 0 0 1px rgba(0,0,0,.05);
+            --nav-ink: #0b0b0e;
+            --nav-on-bg: #ffffff;
+            --nav-on-ink: #0b0b0e;
+        }
         .m-nav {
             position: fixed; left: 50%; transform: translateX(-50%);
             bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-            z-index: 900; align-items: center; gap: 6px; padding: 7px;
-            background: rgba(18,18,22,.97);
-            border: 1px solid rgba(255,255,255,.07); border-radius: 999px;
-            box-shadow: 0 12px 34px rgba(0,0,0,.55);
+            z-index: 900; align-items: center; gap: 4px; padding: 6px;
+            background: var(--nav-bg); border: 1px solid var(--nav-border); border-radius: 999px;
+            box-shadow: var(--nav-shadow);
+            backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6);
         }
         .m-nav-item {
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            height: 46px; min-width: 46px; padding: 0 13px; border-radius: 999px;
-            background: #2a2a31; color: #c9c9d2; border: 0;
-            font-size: 13px; font-weight: 600; white-space: nowrap;
-            transition: background .2s, color .2s, padding .2s;
+            display: flex; align-items: center; justify-content: center; gap: 9px;
+            height: 50px; min-width: 58px; padding: 0 16px; border-radius: 999px;
+            background: transparent; color: var(--nav-ink); border: 0;
+            font-family: inherit; font-size: 13px; font-weight: 600; white-space: nowrap;
             -webkit-tap-highlight-color: transparent;
         }
+        .m-nav-item svg { width: 23px; height: 23px; flex-shrink: 0; }
         .m-nav-item span { display: none; }
-        .m-nav-item.active { background: #fff; color: #0a0a0a; padding: 0 18px; }
+        .m-nav-item.active { background: var(--nav-on-bg); color: var(--nav-on-ink); padding: 0 20px; box-shadow: 0 4px 14px -4px rgba(0,0,0,.18); }
         .m-nav-item.active span { display: inline; }
-        .m-nav-item:active { transform: scale(.96); }
+        /* Ícono relleno en la pestaña elegida */
+        .m-nav-item.active .nav-fill { fill: currentColor; }
+        .m-nav-item.active .nav-cut { stroke: var(--nav-on-bg); }
+        .m-nav-item:active { transform: scale(.94); }
+        @media (max-width: 359px) {
+            .m-nav { gap: 2px; padding: 5px; }
+            .m-nav-item { min-width: 46px; padding: 0 11px; gap: 7px; }
+            .m-nav-item.active { padding: 0 14px; }
+        }
 
         @media (max-width: 1023px) {
             .m-header { display: flex; }
@@ -1351,16 +1376,13 @@
             @keyframes vtIn  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
         }
 
-        /* Cambio de tema: el nuevo se abre en círculo desde donde se toca.
+        /* Cambio de tema: fundido corto. Solo anima la opacidad, que es liviano en el celular.
            Todo acotado a .vt-theme para no afectar la transición entre secciones */
-        html.vt-theme::view-transition-old(root),
-        html.vt-theme::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-        html.vt-theme::view-transition-old(root) { z-index: 1; }
-        html.vt-theme::view-transition-new(root) { z-index: 9999; }
-        /* Los colores cambian de una dentro del círculo; el interruptor se sigue deslizando */
+        html.vt-theme::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+        html.vt-theme::view-transition-new(root) { animation: temaFundido .45s ease both; mix-blend-mode: normal; }
+        @keyframes temaFundido { from { opacity: 0; } to { opacity: 1; } }
+        /* Los colores cambian de una; el interruptor se sigue deslizando */
         html.vt-theme *:not(.bio-switch), html.vt-theme *:not(.bio-switch)::before, html.vt-theme *:not(.bio-switch)::after { transition: none !important; }
-        /* Navegadores sin View Transitions */
-        html.tema-suave, html.tema-suave * { transition: background-color .4s ease, color .35s ease, border-color .35s ease !important; }
 
         @media (prefers-reduced-motion: reduce) {
             .vista.activa { animation: none; }
@@ -3020,18 +3042,18 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
 
     <!-- ═════ NAV FLOTANTE MOBILE ═════ -->
     <nav class="m-nav lg:hidden" aria-label="Navegación">
-        <button class="m-nav-item active" data-nav="inicio" onclick="irA('inicio')">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span>
-        </button>
-        <button class="m-nav-item" data-nav="canjes" onclick="irA('canjes')">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><span>Canjes</span>
-        </button>
-        <button class="m-nav-item" data-nav="sumar" onclick="irA('sumar')">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Sumar</span>
-        </button>
-        <button class="m-nav-item" data-nav="mas" onclick="irA('mas')">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Cuenta</span>
-        </button>
+            <button type="button" class="m-nav-item active" data-nav="inicio" onclick="irA('inicio')" aria-label="Inicio">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="nav-fill" d="M3 10l9-7.5 9 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 19z"/><path class="nav-cut" d="M9.5 16.5h5"/></svg><span>Inicio</span>
+            </button>
+            <button type="button" class="m-nav-item" data-nav="canjes" onclick="irA('canjes')" aria-label="Canjes">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="nav-fill" x="4" y="12" width="16" height="9.5" rx="1.5"/><rect class="nav-fill" x="2.5" y="7" width="19" height="5" rx="1.5"/><path class="nav-cut" d="M12 7v14.5"/><path d="M12 7H8a2.3 2.3 0 0 1 0-4.6C11 2.4 12 7 12 7zm0 0h4a2.3 2.3 0 0 0 0-4.6C13 2.4 12 7 12 7z"/></svg><span>Canjes</span>
+            </button>
+            <button type="button" class="m-nav-item" data-nav="sumar" onclick="irA('sumar')" aria-label="Sumar">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="nav-fill" cx="12" cy="12" r="9.5"/><path class="nav-cut" d="M12 8v8M8 12h8"/></svg><span>Sumar</span>
+            </button>
+            <button type="button" class="m-nav-item" data-nav="mas" onclick="irA('mas')" aria-label="Cuenta">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="nav-fill" cx="12" cy="7.5" r="4.5"/><path class="nav-fill" d="M4 21v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1z"/></svg><span>Cuenta</span>
+            </button>
     </nav>
 
 
@@ -4959,42 +4981,26 @@ function obtenerSaludo() {
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', META[t]);
     }
-    window.toggleTheme = function (event) {
+    window.toggleTheme = function () {
         var root = document.documentElement;
         var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
         var apply = function () {
             aplicarTema(next);
             try { localStorage.setItem('mqb_theme', next); } catch (e) {}
         };
+        var sinAnimacion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
-
-        if (!document.startViewTransition) {
-            root.classList.add('tema-suave');
+        // Sin soporte o con "reducir movimiento": cambio directo
+        root.classList.add('vt-theme');
+        var quitar = function () { root.classList.remove('vt-theme'); };
+        if (sinAnimacion || !document.startViewTransition) {
             apply();
-            setTimeout(function () { root.classList.remove('tema-suave'); }, 450);
+            void root.offsetWidth; // aplica los colores antes de reactivar las transiciones
+            quitar();
             return;
         }
 
-        // Con teclado no hay coordenadas: el círculo nace en el centro del botón
-        var x = event && event.clientX, y = event && event.clientY;
-        if (!x && !y) {
-            var r = event && event.currentTarget && event.currentTarget.getBoundingClientRect();
-            x = r ? r.left + r.width / 2 : window.innerWidth / 2;
-            y = r ? r.top + r.height / 2 : window.innerHeight / 2;
-        }
-        var endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-
-        root.classList.add('vt-theme');
-        var transition = document.startViewTransition(apply);
-        transition.ready.then(function () {
-            root.animate(
-                { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + endRadius + 'px at ' + x + 'px ' + y + 'px)'] },
-                { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
-            );
-        }).catch(function () {});
-        var quitar = function () { root.classList.remove('vt-theme'); };
-        transition.finished.then(quitar, quitar);
+        document.startViewTransition(apply).finished.then(quitar, quitar);
     };
     aplicarTema(document.documentElement.getAttribute('data-theme') || 'dark');
     // Si el cliente nunca eligió, acompaña el cambio del sistema
