@@ -1376,7 +1376,11 @@ function abrirCanje(p) {
 
     document.getElementById('canjeNombre').textContent   = p.nombre;
     document.getElementById('canjeCategoria').textContent = p.categoria || '';
-    document.getElementById('canjePts').textContent      = costoCanje.toLocaleString('es-AR') + ' pts';
+    const saldo = usuarioActual.puntos ?? 0;
+    const enPuntos = n => n.toLocaleString('es-AR') + ' pts';
+    document.getElementById('canjeSaldo').textContent    = enPuntos(saldo);
+    document.getElementById('canjePts').textContent      = '- ' + enPuntos(costoCanje);
+    document.getElementById('canjeResto').textContent    = enPuntos(saldo - costoCanje);
 
     // Mensaje WhatsApp pre-cargado
     const tarjeta = usuarioActual.tarjeta || '';
@@ -1389,7 +1393,7 @@ function abrirCanje(p) {
         `Tarjeta: ${tarjeta}`
     );
     document.getElementById('canjeBtnWa').onclick = () => {
-        window.open(`https://wa.me/543735468085?text=${msg}`, '_blank');
+        window.open(`https://wa.me/5493735468085?text=${msg}`, '_blank');
     };
 
     document.getElementById('canjeOverlay').classList.add('open');
@@ -1452,88 +1456,57 @@ function abrirComprobante(index) {
     if (!window.historialActual || !window.historialActual[index]) return;
     const h = window.historialActual[index];
     const esSuma = h.puntos > 0;
-    
-    // Rellenamos los datos del modal
-    document.getElementById('compNombre').innerText = usuarioActual.nombre;
-    document.getElementById('compOperacion').innerText = h.descripcion;
-    document.getElementById('compFecha').innerText = h.fecha;
-    document.getElementById('compPuntos').innerText = (esSuma ? '+' : '') + h.puntos;
-    document.getElementById('compPuntos').className = `text-3xl font-black ${esSuma ? 'text-emerald-400' : 'text-rose-400'}`;
-    
-    // Si el historial viejo no tiene idTx generado, mostramos uno temporal para que no quede en blanco
-    document.getElementById('compTx').innerText = h.idTx || 'MQB-' + Math.random().toString(36).substr(2, 6).toUpperCase();
-    
-    // Ocultamos mensajes anteriores
-    document.getElementById('compMensaje').classList.add('hidden');
-    
-    document.getElementById('comprobanteOverlay').classList.add('open');
-    document.body.style.overflow = 'hidden';
+    const anulado = /\banul/i.test(String(h.descripcion || ''));
+    const fecha = window.mqbFecha ? window.mqbFecha(h.fecha) : h.fecha;
+    const puntos = Math.abs(h.puntos).toLocaleString('es-AR');
+    // Si el historial viejo no tiene idTx, se genera uno temporal (se mantiene mientras no se recargue)
+    const idTx = h.idTx || (h._idTemp = h._idTemp || 'MQB-' + Math.random().toString(36).substr(2, 6).toUpperCase());
+
+    // Pantalla de detalle
+    const poner = (id, texto) => { document.getElementById(id).textContent = texto; };
+    poner('detPuntos', (esSuma ? '+' : '- ') + puntos + ' pts');
+    poner('detDesc', h.descripcion);
+    poner('detTipo', anulado ? 'Operación anulada' : (esSuma ? 'Puntos acreditados' : 'Canje de premio'));
+    poner('detFecha', fecha);
+    poner('detNombre', usuarioActual.nombre);
+    poner('detTx', idTx);
+
+    const ico = document.getElementById('detIco');
+    ico.classList.toggle('anulado', anulado);
+    ico.innerHTML = anulado ? ICONOS_COMP.anulado : (esSuma ? ICONOS_COMP.suma : ICONOS_COMP.canje);
+    const estado = document.getElementById('detEstado');
+    estado.classList.toggle('anulado', anulado);
+    estado.innerHTML = anulado ? ICONOS_COMP.anulado + 'Anulado' : ICONOS_COMP.ok + 'Aprobado';
+
+    // Plantilla de la imagen que se comparte
+    poner('compNombre', usuarioActual.nombre);
+    poner('compOperacion', h.descripcion);
+    poner('compFecha', fecha);
+    poner('compPuntos', (esSuma ? '+' : '−') + puntos);
+    poner('compTx', idTx);
+
+    // De dónde venimos, para volver al mismo lugar
+    const activa = document.querySelector('.vista.activa');
+    const vista = activa ? activa.id.replace('vista-', '') : 'actividad';
+    if (vista !== 'comprobante') window.compOrigen = { vista, scroll: window.scrollY };
+
+    irA('comprobante');
+    prepararComprobante();
 }
 
+const _svgComp = (d, ancho = 2) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${ancho}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICONOS_COMP = {
+    suma:    _svgComp('<line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/>'),
+    canje:   _svgComp('<path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>'),
+    anulado: _svgComp('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', 2.4),
+    ok:      _svgComp('<circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/>', 2.4),
+};
+
+// La flecha hace lo mismo que el botón "atrás" del celular
 function cerrarComprobante() {
-    document.getElementById('comprobanteOverlay').classList.remove('open');
-    document.body.style.overflow = '';
+    history.back();
 }
 
-async function copiarComprobante() {
-    const btn = document.getElementById('btnCopiarComprobante');
-    const textSpan = document.getElementById('btnCopiarComprobanteText');
-    const originalText = textSpan.innerText;
-    const msgDiv = document.getElementById('compMensaje');
-    
-    textSpan.innerText = 'Generando...';
-    btn.disabled = true;
-    msgDiv.classList.add('hidden');
-
-    try {
-        const captureDiv = document.getElementById('comprobanteCaptura');
-        await cargarHtml2Canvas();
-        const canvas = await html2canvas(captureDiv, {
-            backgroundColor: getComputedStyle(captureDiv).backgroundColor || '#0f172a', // Fondo base según el tema (claro/oscuro)
-            scale: 3, // Alta calidad
-            useCORS: true // Para que pueda procesar la imagen del logo
-        });
-        
-        canvas.toBlob(async (blob) => {
-            try {
-                // Si el dispositivo/navegador soporta la API Share nativa (WhatsApp, Mail, etc)
-                if (navigator.share && navigator.canShare && navigator.canShare({ files: [new File([blob], 'comprobante.png', { type: 'image/png' })] })) {
-                    const file = new File([blob], 'comprobante.png', { type: 'image/png' });
-                    await navigator.share({
-                        title: 'Comprobante Más que Burgers',
-                        files: [file]
-                    });
-                    msgDiv.innerHTML = '<span class="text-emerald-400">¡Compartido con éxito!</span>';
-                } else {
-                    // Fallback para PC o navegadores donde se copia directo al portapapeles
-                    const item = new ClipboardItem({ "image/png": blob });
-                    await navigator.clipboard.write([item]);
-                    msgDiv.innerHTML = '<span class="text-emerald-400">¡Imagen copiada al portapapeles!</span>';
-                }
-            } catch (err) {
-                console.error('Error al compartir/copiar:', err);
-                if (err.name !== 'AbortError') { // Ignora si el usuario canceló el menú nativo de compartir
-                    msgDiv.innerHTML = '<span class="text-rose-400">No se pudo compartir. Tu dispositivo no lo soporta.</span>';
-                }
-            } finally {
-                if(msgDiv.innerHTML !== '') msgDiv.classList.remove('hidden');
-                textSpan.innerText = '¡Listo!';
-                setTimeout(() => {
-                    textSpan.innerText = originalText;
-                    btn.disabled = false;
-                    setTimeout(() => msgDiv.classList.add('hidden'), 2000);
-                }, 2500);
-            }
-        }, 'image/png');
-    } catch (error) {
-        console.error('Error html2canvas:', error);
-        msgDiv.innerHTML = '<span class="text-rose-400">Error al generar la imagen.</span>';
-        msgDiv.classList.remove('hidden');
-        textSpan.innerText = originalText;
-        btn.disabled = false;
-        setTimeout(() => msgDiv.classList.add('hidden'), 3000);
-    }
-}
 // ── Ingreso suave: overlay de verificación ──
 // Cuánto dura cada momento (milisegundos)
 const AUTH_VERIFICANDO_MS = 1400;
