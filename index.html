@@ -1416,11 +1416,11 @@
         #adSugerencias .ad-banner-tag-text { font-size: 10px; font-weight: 600; letter-spacing: .06em; color: var(--accent-ink); }
         #adSugerencias .ad-banner-title {
             font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; color: var(--text) !important;
-            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+            overflow-wrap: anywhere;
         }
         #adSugerencias .ad-banner-sub {
             font-size: 12px; line-height: 1.45; color: var(--muted) !important;
-            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+            overflow-wrap: anywhere;
         }
         #adSugerencias .ad-banner-sub:empty { display: none; }
         /* Color personalizable del anuncio (--ad-accent lo define el admin; si no, usa el acento de la app) */
@@ -1430,7 +1430,7 @@
         #adSugerencias .ad-banner-tag-text { color: var(--ad-accent, var(--accent-ink)); }
         #adSugerencias .ad-banner::after { background: radial-gradient(circle, color-mix(in srgb, var(--ad-c) 18%, transparent) 0%, transparent 68%); }
         /* Botones del anuncio: fila propia a todo el ancho de la tarjeta (celular: lado a lado, nunca apilados) */
-        #adSugerencias .ad-banner { flex-wrap: wrap; row-gap: 12px; }
+        #adSugerencias .ad-banner { flex-wrap: wrap; row-gap: 12px; align-content: center; }
         .ad-banner-btns { display: flex; flex-wrap: nowrap; gap: 8px; flex: 1 1 100%; width: 100%; position: relative; z-index: 2; }
         .ad-btn {
             flex: 1 1 0; min-width: 0; min-height: 44px; /* 44px = tamaño cómodo para el dedo */
