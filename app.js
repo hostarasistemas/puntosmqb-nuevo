@@ -1006,7 +1006,7 @@ function bioAlternar() {
     if (datos && datos.tarjeta === usuarioActual.tarjeta) {
         localStorage.removeItem(BIO_KEY);
         bioPintar();
-        bioAviso('Biometría desactivada', 'Vas a entrar como antes', false);
+        bioAviso('Biometría desactivada', 'Vas a entrar con el PIN', false);
     } else {
         bioActivar();
     }
