@@ -5363,7 +5363,8 @@ function obtenerSaludo() {
         display: flex; align-items: center; justify-content: center;
         cursor: pointer; transition: background .2s, color .2s, transform .15s;
     }
-    .fv3-dock-btn:hover { background: var(--accent); color: #111; }
+    @media (hover: hover) and (pointer: fine) { .fv3-dock-btn:hover { background: var(--accent); color: #111; } }
+    .fv3-dock-btn, .fv3-dock-close { -webkit-tap-highlight-color: transparent; }
     .fv3-dock-btn:active { transform: scale(.92); }
     .fv3-dock-count { padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
     .fv3-dock-close {
@@ -5372,7 +5373,7 @@ function obtenerSaludo() {
         display: flex; align-items: center; justify-content: center;
         cursor: pointer; transition: transform .25s;
     }
-    .fv3-dock-close:hover { transform: rotate(90deg); }
+    @media (hover: hover) and (pointer: fine) { .fv3-dock-close:hover { transform: rotate(90deg); } }
     #fotoVisor [hidden] { display: none !important; }
     @media (prefers-reduced-motion: reduce) { #fotoVisor *, #fotoVisor { transition: none !important; animation: none !important; } }
 </style>
