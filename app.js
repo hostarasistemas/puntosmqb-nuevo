@@ -1547,3 +1547,138 @@ function cancelarIngresoSuave() {
     clearTimeout(authOverlayTimer);
     document.getElementById('mqbAuthLoader')?.classList.remove('open', 'ok');
 }
+
+// ══════════ DESLIZAR PARA ACTUALIZAR (sin recargar la página) ══════════
+(function () {
+    const main = document.querySelector('#appSection .app-main');
+    if (!main) return;
+
+    const css = document.createElement('style');
+    css.textContent = `
+        /* Apaga el "recargar" nativo del navegador */
+        html, body { overscroll-behavior-y: none; }
+        #ptr { height:0; overflow:hidden; display:flex; flex-direction:column; align-items:center;
+               justify-content:center; gap:8px; color:#94a3b8; font-size:12px; font-weight:600; }
+        #ptr.suelto { transition:height .25s ease; }
+        .opt2-pill { display:flex; align-items:center; gap:10px; flex-shrink:0; padding:7px 16px 7px 9px;
+                     border-radius:999px; background:rgba(37,99,235,.12); border:1px solid rgba(37,99,235,.35);
+                     transition:background .2s, border-color .2s; }
+        .opt2-ring { position:relative; width:32px; height:32px; }
+        .opt2-ring em { position:absolute; inset:0; display:grid; place-items:center; font-size:15px; font-style:normal; }
+        .opt2-ring-svg { display:block; width:32px; height:32px; }
+        .opt2-ring-svg circle { fill:none; stroke-width:3; stroke:rgba(148,163,184,.25); }
+        .opt2-ring-svg .opt2-ring-progress { stroke:#2563eb; stroke-linecap:round; }
+        .opt2-ring-progress {
+            stroke-dasharray: 88;
+            stroke-dashoffset: calc(88 - (var(--p, 0) * 88));
+        }
+        [data-state="loading"] .opt2-ring-progress { stroke-dashoffset:60; }
+        [data-state="loading"] .opt2-ring-svg {
+            animation: opt2Spin 0.9s linear infinite;
+        }
+        [data-state="ready"] .opt2-pill {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+        [data-state="ready"] .opt2-ring-svg .opt2-ring-progress { stroke:#10b981; }
+        @keyframes opt2Spin { to { transform: rotate(360deg); } }
+    `;
+    document.head.appendChild(css);
+
+    const ptr = document.createElement('div');
+    ptr.id = 'ptr';
+    ptr.setAttribute('role', 'status');
+    ptr.innerHTML = '<div class="opt2-pill">' +
+        '<div class="opt2-ring"><svg class="opt2-ring-svg" viewBox="0 0 32 32" aria-hidden="true" style="transform:rotate(-90deg)">' +
+        '<circle cx="16" cy="16" r="14"/><circle class="opt2-ring-progress" cx="16" cy="16" r="14"/></svg><em aria-hidden="true">🍔</em></div>' +
+        '<span></span></div>';
+    main.prepend(ptr);
+    const texto = ptr.querySelector('span');
+
+    const UMBRAL = 70;      // cuánto hay que bajar para que actualice
+    let x0 = 0, y0 = 0, dist = 0, activo = false, cargando = false;
+
+    const alto = (h, suave) => {
+        ptr.classList.toggle('suelto', suave);
+        ptr.style.height = h + 'px';
+    };
+
+    main.addEventListener('touchstart', e => {
+        const enComprobante = document.querySelector('.vista.activa')?.id === 'vista-comprobante';
+        activo = !cargando && !!usuarioActual && !enComprobante && e.touches.length === 1 && window.scrollY <= 0;
+        dist = 0;
+        x0 = e.touches[0].clientX;
+        y0 = e.touches[0].clientY;
+    }, { passive: true });
+
+    main.addEventListener('touchmove', e => {
+        if (!activo) return;
+        const dx = e.touches[0].clientX - x0;
+        const dy = e.touches[0].clientY - y0;
+        // Si es un gesto horizontal (carrusel) o hacia arriba, no hacemos nada
+        if (!dist && (dy <= 0 || Math.abs(dx) > dy)) { activo = false; return; }
+        if (e.cancelable) e.preventDefault();
+        dist = Math.max(0, Math.min(110, dy * 0.5));   // resistencia
+        alto(dist, false);
+        ptr.style.setProperty('--p', Math.min(1, dist / UMBRAL));
+        ptr.dataset.state = dist >= UMBRAL ? 'ready' : 'pulling';
+        texto.textContent = dist >= UMBRAL ? 'Soltá para actualizar' : 'Deslizá para actualizar';
+    }, { passive: false });
+
+    async function actualizar() {
+        const pin = localStorage.getItem('puntos_user_pin');
+        if (!navigator.onLine || !pin) throw new Error('sin conexión');
+
+        const user = await getUsuarioByPin(pin);
+        if (!user) throw new Error('sin datos');
+        if (!usuarioActual) return;          // cerró sesión mientras cargaba
+
+        const antes = usuarioActual;
+        usuarioActual = user;
+        if (JSON.stringify(antes) !== JSON.stringify(user)) {
+            document.getElementById('userName').innerText = user.nombre;
+            _puntosAnteriores = antes.puntos ?? 0;
+            animarPuntos(user.puntos ?? 0);
+            _puntosAnteriores = user.puntos ?? 0;
+            renderProgreso();
+            renderPremios();
+            renderHistorial();
+        }
+        window.aplicarAdBanner(await getAdConfig());
+        iniciarListenerUsuario(user.tarjeta);
+    }
+
+    async function soltar() {
+        if (!activo) return;
+        activo = false;
+        if (dist < UMBRAL) return alto(0, true);
+
+        cargando = true;
+        ptr.style.setProperty('--p', 1);
+        ptr.dataset.state = 'loading';
+        texto.textContent = 'Actualizando…';
+        alto(72, true);
+
+        try {
+            await Promise.race([
+                // mínimo 700 ms para que el giro no sea un parpadeo
+                Promise.all([actualizar(), new Promise(r => setTimeout(r, 700))]),
+                new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000)),
+            ]);
+            ptr.dataset.state = 'ready';
+            texto.textContent = 'Puntos al día';
+            await new Promise(r => setTimeout(r, 600));
+        } catch (e) {
+            console.warn('[Actualizar]', e.message);
+            ptr.dataset.state = 'pulling';
+            texto.textContent = 'No se pudo actualizar';
+            await new Promise(r => setTimeout(r, 1200));
+        }
+
+        alto(0, true);
+        cargando = false;
+    }
+
+    main.addEventListener('touchend', soltar);
+    main.addEventListener('touchcancel', () => { activo = false; if (!cargando) alto(0, true); });
+})();
