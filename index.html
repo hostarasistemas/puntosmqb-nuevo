@@ -1910,6 +1910,16 @@
 .greet-status[data-open="true"]  { background: rgba(16,185,129,.12); color: var(--ok); }
 .greet-status[data-open="false"] { background: var(--subtle); color: var(--muted); }
 .greet-status[data-open="false"] .hora-dot { background: var(--muted); box-shadow: none; animation: none; }
+/* Cartel de horario: estado en fuerte + cuánto falta */
+.greet-status #saludoEstadoTxt { display:inline-flex; align-items:center; gap:7px; white-space:nowrap; }
+.greet-status #saludoEstadoTxt b { font-weight:700; color:var(--text); }
+.greet-status #saludoEstadoTxt small { font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px;
+    background:rgba(255,184,32,.16); color:#d98a00; }
+.greet-status[data-open="true"] #saludoEstadoTxt small { background:rgba(16,185,129,.16); color:var(--ok); }
+/* Cerrado: relojito en lugar del punto gris */
+.greet-status[data-open="false"] .hora-dot { width:13px; height:13px; border:1.8px solid #d98a00; background:
+    linear-gradient(#d98a00,#d98a00) 50% 25%/1.8px 40% no-repeat,
+    linear-gradient(#d98a00,#d98a00) 72% 52%/34% 1.8px no-repeat; }
 
 .m-hello { animation: greetIn .6s cubic-bezier(.22,1,.36,1) .12s both; font-size: 32px; word-break: break-word; }
 .greet-name {
@@ -2699,7 +2709,7 @@ html:root #loginBtn:disabled:not(.opacity-60) { background: var(--surface-2) !im
                         </span>
                         <span class="greet-status" id="saludoEstado" data-open="false">
                             <i class="hora-dot"></i>
-                            <span id="saludoEstadoTxt">Abre a las 20:00</span>
+                            <span id="saludoEstadoTxt">Abrimos a las 20:00 hs</span>
                         </span>
                     </div>
                     <div class="greet-perfil">
@@ -4201,7 +4211,9 @@ function obtenerSaludo() {
             document.getElementById('saludoTexto').textContent = SALUDO_TEXTOS[periodo];
         }
         estado.dataset.open = abierto ? 'true' : 'false';
-        document.getElementById('saludoEstadoTxt').textContent = abierto ? 'Abierto ahora' : 'Abre a las 20:00';
+        document.getElementById('saludoEstadoTxt').innerHTML = abierto
+            ? '<b>Abierto</b><small>hasta las 00:30 hs</small>'
+            : '<b>Abrimos a las 20:00 hs</b>';
     };
     setInterval(() => window.pintarSaludoTag(), 60000);   // se actualiza solo si la app queda abierta
 
