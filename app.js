@@ -1581,6 +1581,15 @@ function cancelarIngresoSuave() {
             border-color: rgba(16, 185, 129, 0.45);
         }
         [data-state="ready"] .opt2-ring-svg .opt2-ring-progress { stroke:#10b981; }
+        .opt2-ring strong { position:absolute; inset:3px; border-radius:50%; display:grid; place-items:center;
+                            background:#10b981; color:#fff; font-size:15px; opacity:0; transform:scale(0); }
+        [data-state="done"] .opt2-pill { background:rgba(16,185,129,.16); border-color:rgba(16,185,129,.45); }
+        [data-state="done"] .opt2-ring-svg .opt2-ring-progress { stroke:#10b981; stroke-dashoffset:0; }
+        /* La hamburguesa salta, se va y deja el check */
+        [data-state="done"] .opt2-ring em { animation:mqbChau .45s ease forwards; }
+        [data-state="done"] .opt2-ring strong { animation:mqbCheck .35s .35s cubic-bezier(.34,1.56,.64,1) forwards; }
+        @keyframes mqbChau  { 50% { transform:translateY(-5px) scale(1.3); } 100% { transform:scale(0); opacity:0; } }
+        @keyframes mqbCheck { to { transform:scale(1); opacity:1; } }
         @keyframes opt2Spin { to { transform: rotate(360deg); } }
     `;
     document.head.appendChild(css);
@@ -1590,7 +1599,7 @@ function cancelarIngresoSuave() {
     ptr.setAttribute('role', 'status');
     ptr.innerHTML = '<div class="opt2-pill">' +
         '<div class="opt2-ring"><svg class="opt2-ring-svg" viewBox="0 0 32 32" aria-hidden="true" style="transform:rotate(-90deg)">' +
-        '<circle cx="16" cy="16" r="14"/><circle class="opt2-ring-progress" cx="16" cy="16" r="14"/></svg><em aria-hidden="true">🍔</em></div>' +
+        '<circle cx="16" cy="16" r="14"/><circle class="opt2-ring-progress" cx="16" cy="16" r="14"/></svg><em aria-hidden="true">🍔</em><strong aria-hidden="true">✓</strong></div>' +
         '<span></span></div>';
     main.prepend(ptr);
     const texto = ptr.querySelector('span');
@@ -1665,9 +1674,9 @@ function cancelarIngresoSuave() {
                 Promise.all([actualizar(), new Promise(r => setTimeout(r, 700))]),
                 new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000)),
             ]);
-            ptr.dataset.state = 'ready';
+            ptr.dataset.state = 'done';
             texto.textContent = 'Puntos al día';
-            await new Promise(r => setTimeout(r, 600));
+            await new Promise(r => setTimeout(r, 1100));
         } catch (e) {
             console.warn('[Actualizar]', e.message);
             ptr.dataset.state = 'pulling';
